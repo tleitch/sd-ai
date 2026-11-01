@@ -1,0 +1,13 @@
+{
+  "alias": "gpt-oss-120b-Q8",
+  "family": "gpt-oss 120B",
+  "modelId": "local:gpt-oss-120b",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/gguf/gptoss120b-q8/Q8_0",
+  "quant": "Q8_0",
+  "source": "",
+  "sizeGB": 59,
+  "context": 65536,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60
+}

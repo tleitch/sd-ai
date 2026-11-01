@@ -1,0 +1,107 @@
+// Start and stop the inference server a profile names.
+//
+// backend "llamacpp": llama-server on the GGUF (first shard) at profile.weights
+// backend "mlx":      mlx_lm.server from $MLX_LM_SERVER (default ~/venvs/mlx) on the weights dir
+// backend "lmstudio": LM Studio's own server; the model is loaded by profile.lmStudioModelId
+//
+// Every backend is reached through the OpenAI-compatible /v1 API; sweep.js hands the
+// returned baseURL to evals/run.js as LM_STUDIO_BASE_URL.
+
+import { spawn, execFileSync } from "child_process";
+import fs from "fs";
+import os from "os";
+import path from "path";
+
+const PORT = Number(process.env.BENCH_PORT ?? 8089);
+const LMSTUDIO_URL = process.env.LMSTUDIO_URL ?? "http://127.0.0.1:1234";
+const LMS = process.env.LMS_BIN ?? path.join(os.homedir(), ".lmstudio/bin/lms");
+const MLX_SERVER = process.env.MLX_LM_SERVER ?? path.join(os.homedir(), "venvs/mlx/bin/mlx_lm.server");
+// Loading several hundred GB from an external drive can take a long time.
+const READY_TIMEOUT_MS = 45 * 60 * 1000;
+
+async function waitForReady(baseURL, child) {
+  const deadline = Date.now() + READY_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    if (child && child.exitCode !== null) throw new Error(`server exited with code ${child.exitCode} while loading`);
+    try {
+      const res = await fetch(`${baseURL}/v1/models`);
+      // llama-server answers 503 while the model is still loading.
+      if (res.ok) return;
+    } catch {
+      // not listening yet
+    }
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  throw new Error(`server at ${baseURL} not ready after ${READY_TIMEOUT_MS / 60000} minutes`);
+}
+
+function firstShard(weights) {
+  if (!fs.statSync(weights).isDirectory()) return weights;
+  const ggufs = fs.readdirSync(weights).filter((f) => f.endsWith(".gguf")).sort();
+  if (ggufs.length === 0) throw new Error(`no .gguf files in ${weights}`);
+  return path.join(weights, ggufs[0]);
+}
+
+export async function startServer(profile, { logDir = os.tmpdir() } = {}) {
+  const baseURL = `http://127.0.0.1:${PORT}`;
+  const log = fs.openSync(path.join(logDir, `bench-server-${profile.alias}.log`), "a");
+
+  if (profile.backend === "lmstudio") {
+    execFileSync(LMS, ["server", "start"], { stdio: "inherit" });
+    execFileSync(LMS, ["unload", "--all"], { stdio: "inherit" });
+    execFileSync(
+      LMS,
+      ["load", profile.lmStudioModelId, "--context-length", String(profile.context), "--identifier", profile.modelId.replace(/^local:/, ""), "-y"],
+      { stdio: "inherit" }
+    );
+    await waitForReady(LMSTUDIO_URL);
+    return { baseURL: LMSTUDIO_URL, lmstudio: true };
+  }
+
+  let cmd;
+  let args;
+  if (profile.backend === "llamacpp") {
+    cmd = "llama-server";
+    args = [
+      "-m", firstShard(profile.weights),
+      "--alias", profile.modelId.replace(/^local:/, ""),
+      "-c", String(profile.context),
+      "-ngl", "999",
+      "--jinja",
+      "--seed", "4242",
+      "--host", "127.0.0.1",
+      "--port", String(PORT),
+      ...(profile.serverArgs ?? []),
+    ];
+  } else if (profile.backend === "mlx") {
+    cmd = MLX_SERVER;
+    args = ["--model", profile.weights, "--host", "127.0.0.1", "--port", String(PORT), ...(profile.serverArgs ?? [])];
+  } else {
+    throw new Error(`unknown backend ${profile.backend}`);
+  }
+
+  console.log(`Starting ${profile.backend}: ${cmd} ${args.join(" ")}`);
+  const child = spawn(cmd, args, { stdio: ["ignore", log, log] });
+  await waitForReady(baseURL, child);
+  console.log(`Server ready at ${baseURL}`);
+  return { baseURL, child };
+}
+
+export async function stopServer(server) {
+  if (server.lmstudio) {
+    execFileSync(LMS, ["unload", "--all"], { stdio: "inherit" });
+    return;
+  }
+  if (!server.child || server.child.exitCode !== null) return;
+  server.child.kill("SIGTERM");
+  await new Promise((r) => {
+    const t = setTimeout(() => {
+      server.child.kill("SIGKILL");
+      r();
+    }, 30000);
+    server.child.on("exit", () => {
+      clearTimeout(t);
+      r();
+    });
+  });
+}

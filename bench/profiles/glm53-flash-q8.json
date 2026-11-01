@@ -1,0 +1,13 @@
+{
+  "alias": "GLM-5.3-Flash-Q8",
+  "family": "GLM-5.3 Flash",
+  "modelId": "local:glm-5.3-flash",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/gguf/glm53-flash-q8/Q8_0",
+  "quant": "Q8_0",
+  "source": "",
+  "sizeGB": 318,
+  "context": 65536,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60
+}

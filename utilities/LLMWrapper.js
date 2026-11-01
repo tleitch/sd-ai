@@ -21,6 +21,12 @@ export const ModelType = Object.freeze({
 // matching `qwen`/`deepseek`/`kimi` substrings (which previously meant local-LMStudio).
 const OPEN_ROUTER_SLUG_REGEX = /\//;
 
+// An explicit `local:` prefix always routes to the local LM Studio / llama-server
+// endpoint, whatever the rest of the name looks like — so local builds of models
+// whose names would otherwise claim a cloud route (deepseek-*, gpt-oss-*) can be
+// benchmarked. The prefix is stripped before the id is sent to the server.
+export const LOCAL_MODEL_PREFIX = 'local:';
+
 
 // How a refused request identifies itself once it has been flattened to an error
 // string by an engine. Exported so callers can tell "the classifier declined this
@@ -42,6 +48,10 @@ export class ModelCapabilities {
       const isOpenRouter = OPEN_ROUTER_SLUG_REGEX.test(lowerModelName);
 
       this.hasStructuredOutput = lowerModelName !== 'o1-mini';
+      if (lowerModelName.startsWith(LOCAL_MODEL_PREFIX)) {
+          this.systemModeUser = 'system';
+          return;
+      }
       // Native DeepSeek models (bare ids like 'deepseek-v4-pro', as opposed to the
       // namespaced OpenRouter slug 'deepseek/deepseek-v4-pro') support only the
       // json_object response_format, not json_schema — so they fall back to
@@ -60,6 +70,9 @@ export class ModelCapabilities {
 
   get kind() {
       const lowerModelName = this.name.toLowerCase();
+      if (lowerModelName.startsWith(LOCAL_MODEL_PREFIX)) {
+          return ModelType.LLAMA;
+      }
       // OpenRouter slugs are namespaced (e.g. 'qwen/qwen3.7-max') — check this BEFORE
       // the substring routes below, since those would otherwise claim 'qwen', 'kimi',
       // and 'deepseek' for the local LMStudio path.
@@ -114,6 +127,7 @@ export class LLMWrapper {
   #openRouterKey;
   #deepseekKey;
   #clientKey = false;
+  #localTemperature;
   #topP;
   #topK;
   #seed;
@@ -185,6 +199,9 @@ export class LLMWrapper {
       }
     }
 
+    // Temperature is honoured only on the local path: local benchmarks sweep it
+    // (t=0 greedy is the reference run), cloud providers keep their defaults.
+    this.#localTemperature = parameters.temperature;
     this.#topP = parameters.top_p ?? parameters.topP;
     this.#topK = parameters.top_k ?? parameters.topK;
     this.#seed = parameters.seed ?? parameters.randomSeed;
@@ -630,8 +647,10 @@ export class LLMWrapper {
     let underlyingModel = this.model.name;
     let reasoningEffort = undefined;
 
+    if (underlyingModel.toLowerCase().startsWith(LOCAL_MODEL_PREFIX)) {
+      underlyingModel = underlyingModel.slice(LOCAL_MODEL_PREFIX.length);
     // Parse o3 models with reasoning effort
-    if (underlyingModel.startsWith('o3-mini ')) {
+    } else if (underlyingModel.startsWith('o3-mini ')) {
       const parts = underlyingModel.split(' ');
       underlyingModel = 'o3-mini';
       reasoningEffort = parts[1].trim();
@@ -910,6 +929,11 @@ export class LLMWrapper {
 
     if (reasoningEffort) {
       completionParams.reasoning_effort = reasoningEffort;
+    }
+
+    if (this.model.kind === ModelType.LLAMA
+      && this.#localTemperature !== null && this.#localTemperature !== undefined) {
+      completionParams.temperature = this.#localTemperature;
     }
 
     if (this.#topP !== null && this.#topP !== undefined) {

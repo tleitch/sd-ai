@@ -1,0 +1,166 @@
+// Run one local model through one or more leaderboards.
+//
+//   node bench/sweep.js --profile bench/profiles/<name>.json [--board cld,discuss] [--tier quick|full] [--no-serve]
+//
+// For each board this generates an ordinary evals experiment (one engine config per
+// engine x sampling variation), starts the model's inference server, runs
+// `evals/run.js` on it inside the archive directory, then writes a summary. Results
+// never land in the repo: everything goes to $BENCH_ARCHIVE (default
+// /Volumes/Data/sd-ai-bench). Re-running the same command resumes an interrupted
+// board from its _in_progress.jsonl, exactly as evals/run.js does.
+
+import { spawn } from "child_process";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
+
+import { startServer, stopServer } from "./server.js";
+import { summarizeRun } from "./report.js";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const archiveRoot = process.env.BENCH_ARCHIVE ?? "/Volumes/Data/sd-ai-bench";
+
+export const SEED = 4242;
+
+// The paper's four variations are the "full" tier; "quick" keeps the greedy reference
+// and the best-performing setting from the paper (nucleus + top-k).
+export const TIERS = {
+  quick: [
+    { temperature: 0, top_p: 1.0 },
+    { temperature: 0, top_p: 0.9, top_k: 20 },
+  ],
+  full: [
+    { temperature: 0, top_p: 1.0 },
+    { temperature: 0, top_p: 0.9, top_k: 20 },
+    { temperature: 0, top_p: 0.95 },
+    { temperature: 0.1, top_p: 0.95 },
+  ],
+  // Plumbing check for a new model or backend: one variation, first group of each category.
+  smoke: [{ temperature: 0, top_p: 1.0 }],
+};
+
+export const BOARDS = {
+  cld: {
+    baseExperiment: "evals/experiments/leaderboardCLD.json",
+    engines: { smoke: ["qualitative"], quick: ["qualitative"], full: ["qualitative", "qualitative-zero"] },
+  },
+  discuss: {
+    baseExperiment: "evals/experiments/leaderboardDiscuss.json",
+    engines: { smoke: ["seldon"], quick: ["seldon"], full: ["seldon"] },
+  },
+};
+
+// Local servers answer one request at a time; the token budget only paces the queue.
+const LOCAL_LIMITS = { tokensPerMinute: 1_000_000, requestsPerMinute: 1000, baselineTokenUsage: 8000 };
+
+export function variationSuffix(v) {
+  const parts = [`t${v.temperature}`, `p${v.top_p}`];
+  if (v.top_k !== undefined) parts.push(`k${v.top_k}`);
+  return parts.join("-");
+}
+
+export function buildExperiment(profile, board, tier) {
+  const base = JSON.parse(fs.readFileSync(path.join(repoRoot, BOARDS[board].baseExperiment), "utf8"));
+  const variations = profile.variations?.[tier] ?? TIERS[tier];
+  const exclude = new Set(profile.excludeGroups?.[board] ?? []);
+
+  const engineConfigs = {};
+  for (const engine of BOARDS[board].engines[tier]) {
+    for (const v of variations) {
+      engineConfigs[`${engine}-${profile.alias}-${variationSuffix(v)}`] = {
+        engine,
+        additionalParameters: {
+          underlyingModel: profile.modelId,
+          temperature: v.temperature,
+          top_p: v.top_p,
+          ...(v.top_k !== undefined && { top_k: v.top_k }),
+          seed: SEED,
+          ...(profile.maxTokens !== undefined && { max_tokens: profile.maxTokens }),
+          ...(profile.timeoutMinutes !== undefined && { timeoutMinutes: profile.timeoutMinutes }),
+          ...(profile.structuredOutput === false && { structuredOutput: false }),
+        },
+        limits: LOCAL_LIMITS,
+      };
+    }
+  }
+
+  return { exclude, experiment: { engineConfigs, categories: { ...base.categories }, sequential: true, verbose: false } };
+}
+
+// evals/run.js only understands include-lists, so exclusions (and the smoke tier's
+// first-group-only cut) are resolved against the category's group names here.
+async function applyGroupFilters(experiment, exclude, tier) {
+  if (exclude.size === 0 && tier !== "smoke") return experiment;
+  for (const [category, filter] of Object.entries(experiment.categories)) {
+    if (filter !== true) continue;
+    const { groups } = await import(path.join(repoRoot, "evals/categories", `${category}.js`));
+    let kept = Object.keys(groups).filter((g) => !exclude.has(g));
+    if (tier === "smoke") kept = kept.slice(0, 1);
+    if (kept.length === 0) delete experiment.categories[category];
+    else experiment.categories[category] = kept;
+  }
+  return experiment;
+}
+
+function runEvals(experimentFile, cwd, baseURL) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(repoRoot, "evals/run.js"), "-e", experimentFile], {
+      cwd,
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        LM_STUDIO_BASE_URL: baseURL,
+        SDAI_NONINTERACTIVE: "1",
+        DOTENV_CONFIG_PATH: path.join(repoRoot, ".env"),
+      },
+    });
+    child.on("exit", (code) => resolve(code ?? 1));
+  });
+}
+
+async function main() {
+  const argv = yargs(hideBin(process.argv))
+    .option("profile", { alias: "p", type: "string", demandOption: true })
+    .option("board", { alias: "b", type: "string", default: "cld,discuss" })
+    .option("tier", { alias: "t", choices: Object.keys(TIERS), default: "quick" })
+    .option("serve", { type: "boolean", default: true, description: "start/stop the inference server" })
+    .help().argv;
+
+  const profile = JSON.parse(fs.readFileSync(argv.profile, "utf8"));
+  const boards = argv.board.split(",").map((b) => b.trim());
+  for (const b of boards) if (!BOARDS[b]) throw new Error(`Unknown board ${b}`);
+
+  const server = argv.serve ? await startServer(profile) : { baseURL: profile.baseURL ?? "http://127.0.0.1:1234" };
+  let failed = false;
+  try {
+    for (const board of boards) {
+      const name = `${profile.alias}_${board}_${argv.tier}`;
+      const runDir = path.join(archiveRoot, "runs", name);
+      fs.mkdirSync(runDir, { recursive: true });
+
+      const { experiment, exclude } = buildExperiment(profile, board, argv.tier);
+      await applyGroupFilters(experiment, exclude, argv.tier);
+      const experimentFile = path.join(runDir, `${name}.json`);
+      fs.writeFileSync(experimentFile, JSON.stringify(experiment, null, 2));
+      fs.writeFileSync(path.join(runDir, "profile.json"), JSON.stringify(profile, null, 2));
+
+      console.log(`\n=== ${name} — ${Object.keys(experiment.engineConfigs).length} engine configs → ${runDir}\n`);
+      const started = Date.now();
+      const code = await runEvals(experimentFile, runDir, server.baseURL);
+      if (code !== 0) {
+        console.error(`evals/run.js exited ${code} for ${name}; resume by re-running this command.`);
+        failed = true;
+        break;
+      }
+      summarizeRun(runDir, { profile, board, tier: argv.tier, minutes: (Date.now() - started) / 60000 });
+    }
+  } finally {
+    if (argv.serve) await stopServer(server);
+  }
+  process.exit(failed ? 1 : 0);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

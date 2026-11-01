@@ -1,0 +1,15 @@
+{
+  "alias": "Qwen3.5-397B-MLX-6",
+  "family": "Qwen 3.5 397B",
+  "modelId": "local:default_model",
+  "backend": "mlx",
+  "weights": "/Volumes/AI_Model_Drive/model/lmstudio/lmstudio-community/Qwen3.5-397B-A17B-MLX-6bit",
+  "quant": "MLX-6bit",
+  "source": "lmstudio-community/Qwen3.5-397B-A17B-MLX-6bit",
+  "sizeGB": 301,
+  "structuredOutput": false,
+  "notes": "Re-run of the paper's pre-fix Qwen result. mlx_lm.server has no grammar-constrained JSON, so structuredOutput=false (prompt-level JSON fallback).",
+  "context": 65536,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60
+}

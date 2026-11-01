@@ -1,0 +1,14 @@
+{
+  "alias": "DeepSeek-V4-Flash-MLX-8",
+  "family": "DeepSeek V4 Flash",
+  "modelId": "local:deepseek-v4-flash-mlx8",
+  "backend": "lmstudio",
+  "lmStudioModelId": "deepseek-ai-deepseek-v4-flash",
+  "quant": "MLX-8bit",
+  "source": "mlx-community/deepseek-ai-DeepSeek-V4-Flash-8bit",
+  "sizeGB": 282,
+  "notes": "Same model as the Q8KXL GGUF, for the llama.cpp vs MLX comparison. LM Studio: Structured Output must be ON for this model.",
+  "context": 65536,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60
+}

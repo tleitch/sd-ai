@@ -1,0 +1,15 @@
+{
+  "alias": "DeepSeek-V4-Flash-Q8KXL",
+  "family": "DeepSeek V4 Flash",
+  "modelId": "local:deepseek-v4-flash",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/gguf/v4flash-q8/UD-Q8_K_XL",
+  "quant": "UD-Q8_K_XL",
+  "source": "unsloth/DeepSeek-V4-Flash-GGUF",
+  "sizeGB": 151,
+  "reference": true,
+  "notes": "Reference model kept on the drive between weekly runs.",
+  "context": 65536,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60
+}

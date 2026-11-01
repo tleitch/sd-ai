@@ -1,0 +1,18 @@
+{
+  "alias": "Kimi-K2.6-GGUF",
+  "lmStudioModelId": "moonshotai_kimi-k2.6",
+  "quantization": "GGUF",
+  "parameterCount": "671B",
+  "inferenceBackend": "llama.cpp",
+  "contextLoaded": 16384,
+  "kvCacheQuant": "off",
+  "maxTokens": 8000,
+  "timeoutMinutes": 60,
+  "lenientJsonParsing": true,
+  "structuredOutput": false,
+  "lmStudioSettings": {
+    "structuredOutput": false,
+    "reasoningParsing": false
+  },
+  "notes": "Kimi K2.6 (Moonshot AI) successor to K2.5. GGUF via LM Studio/llama.cpp. structuredOutput=true per user confirmation. 64k context loaded. Reasoning model — use t=0.1 not t=0."
+}
