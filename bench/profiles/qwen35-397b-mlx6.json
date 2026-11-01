@@ -9,7 +9,7 @@
   "sizeGB": 301,
   "structuredOutput": false,
   "notes": "Re-run of the paper's pre-fix Qwen result. mlx_lm.server has no grammar-constrained JSON, so structuredOutput=false (prompt-level JSON fallback).",
-  "context": 131072,
+  "context": 262144,
   "maxTokens": 16000,
   "timeoutMinutes": 60
 }

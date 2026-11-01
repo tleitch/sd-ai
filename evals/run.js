@@ -17,7 +17,7 @@ import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
 import { withCostAccounting } from "../utilities/costAccounting.js";
-import { ANTHROPIC_REFUSAL_PREFIX } from "../utilities/LLMWrapper.js";
+import { ANTHROPIC_REFUSAL_PREFIX, LOCAL_CONTEXT_EXCEEDED_PREFIX } from "../utilities/LLMWrapper.js";
 import { printTable, pivotAndUnstack, uniqueFileId } from "./helpers.js";
 import {
   BASELINE_TOKEN_USAGE,
@@ -181,6 +181,8 @@ const TEST_LEVEL_ERROR_PREFIXES = [
     ANTHROPIC_REFUSAL_PREFIX,
     // quantitative-sdcode's validator rejecting the model's own SDCode output.
     'SDCodeError',
+    // A local model whose context window cannot hold this test's prompt.
+    LOCAL_CONTEXT_EXCEEDED_PREFIX,
 ];
 
 const isTestLevelError = (err) =>

@@ -27,6 +27,13 @@ const OPEN_ROUTER_SLUG_REGEX = /\//;
 // benchmarked. The prefix is stripped before the id is sent to the server.
 export const LOCAL_MODEL_PREFIX = 'local:';
 
+// A prompt longer than the local model's context window is a property of that test on
+// that model, not of the server's health, so it is surfaced under a fixed prefix the
+// eval harness scores as a failure. The pattern covers llama-server, mlx_lm.server and
+// LM Studio wordings.
+export const LOCAL_CONTEXT_EXCEEDED_PREFIX = 'Prompt exceeds the local model context window';
+const LOCAL_CONTEXT_ERROR_REGEX = /context (size|length|window)|maximum context|too many tokens/i;
+
 
 // How a refused request identifies itself once it has been flattened to an error
 // string by an engine. Exported so callers can tell "the classifier declined this
@@ -959,7 +966,15 @@ export class LLMWrapper {
       completionParams.thinking = this.#thinking;
     }
 
-    const completion = await this.#openAIAPI.chat.completions.create(completionParams);
+    let completion;
+    try {
+      completion = await this.#openAIAPI.chat.completions.create(completionParams);
+    } catch (err) {
+      if (this.model.kind === ModelType.LLAMA && LOCAL_CONTEXT_ERROR_REGEX.test(err.message ?? "")) {
+        throw new Error(`${LOCAL_CONTEXT_EXCEEDED_PREFIX}: ${err.message}`);
+      }
+      throw err;
+    }
     this.#tokenReporter.report({ provider: Provider.OPENAI, model, usage: completion.usage, clientKey: this.#clientKey, source: this.#source });
     const message = completion.choices[0].message;
     // Reasoning models (e.g. GLM-5) emit chain-of-thought in reasoning_content and

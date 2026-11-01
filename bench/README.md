@@ -37,14 +37,20 @@ node bench/report.js --board cld --cloud
 node bench/report.js --board discuss --cloud
 ```
 
+The Discussion board is graded by a cloud LLM judge (`config.evalModel`, uses
+`GOOGLE_API_KEY` from `.env`). If the judge is unavailable, the run keeps the model's
+answers, leaves `NEEDS_REGRADE.json` in the run directory and stays out of
+`history.csv`. Once the judge works again: `node bench/regrade.js --all`.
+
 Stop the queue after the current model: `touch /Volumes/Data/sd-ai-bench/STOP`.
 Re-running a stopped or crashed sweep resumes from its `_in_progress.jsonl`.
 
 ## Method
 
-Fixed across runs: 128k context, KV cache unquantised, seed 4242, sequential requests.
-(The paper used 64k; one Discussion test, `covidDelayErrors`, needs ~74k tokens, so 128k
-runs the full set. Context size does not change answers to shorter prompts.)
+Fixed across runs: KV cache unquantised, seed 4242, sequential requests. Context is each
+model's native maximum, capped at 256k. (The paper used 64k; the `covidDelayErrors`
+Discussion tests need up to ~153k tokens.) A prompt that does not fit a model's window is
+scored as a failed test, not an outage — that is a real limit of the model.
 
 Reasoning models (thinking on by default) override `quick` with the paper's reasoning
 setting (0.1 / 0.95) and the vendor's recommended sampling, since greedy decoding tends

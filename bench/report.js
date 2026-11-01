@@ -57,8 +57,15 @@ function markdownTable(byConfig) {
   return lines.join("\n");
 }
 
+// Marker left in a run directory whose LLM judge failed; bench/regrade.js clears it.
+export const NEEDS_REGRADE = "NEEDS_REGRADE.json";
+
+// The judge (a cloud model) could not grade this row — say nothing about the local model.
+export const judgeFailed = (row) => (row.failures ?? []).some((f) => f.type === "Evaluation error");
+
 // Called by sweep.js when a board finishes: writes summary.md next to the results and
-// appends the scores to bench/history.csv, which is small and committed.
+// appends the scores to bench/history.csv, which is small and committed. A run whose
+// judge failed is held back from the history until bench/regrade.js has re-graded it.
 export function summarizeRun(runDir, { profile, board, tier, minutes }) {
   const resultFiles = fs.readdirSync(runDir).filter((f) => f.endsWith("_full_results.json"));
   if (resultFiles.length === 0) throw new Error(`no _full_results.json in ${runDir}`);
@@ -66,6 +73,14 @@ export function summarizeRun(runDir, { profile, board, tier, minutes }) {
   const mtime = (f) => fs.statSync(path.join(runDir, f)).mtimeMs;
   const latest = resultFiles.sort((a, b) => mtime(a) - mtime(b)).at(-1);
   const { results } = JSON.parse(fs.readFileSync(path.join(runDir, latest), "utf8"));
+
+  const judgeFailures = results.filter(judgeFailed).length;
+  if (judgeFailures > 0) {
+    fs.writeFileSync(path.join(runDir, NEEDS_REGRADE), JSON.stringify({ profile, board, tier, minutes }, null, 2));
+    console.log(`\n${judgeFailures} of ${results.length} rows could not be graded (judge unavailable).`);
+    console.log(`Answers are kept; once the judge works: node bench/regrade.js ${runDir}`);
+    return;
+  }
   const byConfig = scoreResults(results);
 
   const date = new Date().toISOString().slice(0, 10);

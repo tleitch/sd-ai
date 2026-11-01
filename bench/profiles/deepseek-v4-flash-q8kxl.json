@@ -9,7 +9,7 @@
   "sizeGB": 151,
   "reference": true,
   "notes": "Reference model kept on the drive between weekly runs.",
-  "context": 131072,
+  "context": 262144,
   "maxTokens": 16000,
   "timeoutMinutes": 60
 }

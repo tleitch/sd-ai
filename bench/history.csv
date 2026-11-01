@@ -1,5 +1,0 @@
-date,alias,board,tier,engineConfig,category,passed,total,minutes
-2026-11-01,gpt-oss-120b-Q8,cld,smoke,qualitative-gpt-oss-120b-Q8-t0-p1,qualitativeTranslation,4,4,9
-2026-11-01,gpt-oss-120b-Q8,cld,smoke,qualitative-gpt-oss-120b-Q8-t0-p1,conformance,14,16,9
-2026-11-01,gpt-oss-120b-Q8,cld,smoke,qualitative-gpt-oss-120b-Q8-t0-p1,qualitativeCausalReasoning,2,2,9
-2026-11-01,gpt-oss-120b-Q8,cld,smoke,qualitative-gpt-oss-120b-Q8-t0-p1,qualitativeIteration,2,2,9

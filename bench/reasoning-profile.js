@@ -21,6 +21,9 @@ profile.variations = {
 };
 const flag = profile.backend === "mlx" ? "--chat-template-args" : "--chat-template-kwargs";
 profile.serverArgs = [flag, templateArgs];
+// The longest Discussion prompt is ~153k tokens; both current reasoning models support
+// far more than this natively.
+profile.context = Math.max(profile.context ?? 0, 196608);
 // Thinking eats output budget; give it room and time.
 profile.maxTokens = 32000;
 profile.timeoutMinutes = 90;
