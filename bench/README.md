@@ -42,7 +42,14 @@ Re-running a stopped or crashed sweep resumes from its `_in_progress.jsonl`.
 
 ## Method
 
-Fixed across runs: 64k context, KV cache unquantised, seed 4242, sequential requests.
+Fixed across runs: 128k context, KV cache unquantised, seed 4242, sequential requests.
+(The paper used 64k; one Discussion test, `covidDelayErrors`, needs ~74k tokens, so 128k
+runs the full set. Context size does not change answers to shorter prompts.)
+
+Reasoning models (thinking on by default) override `quick` with the paper's reasoning
+setting (0.1 / 0.95) and the vendor's recommended sampling, since greedy decoding tends
+to send them into thinking loops; their reasoning effort is pinned to "high" through the
+chat template so models are compared at the same effort.
 
 | Tier | Variations (temp / top_p / top_k) | Engines | Use |
 |---|---|---|---|

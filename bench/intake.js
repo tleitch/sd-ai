@@ -69,7 +69,7 @@ async function add(argv) {
     quant: argv.quant,
     source: argv.repo,
     sizeGB: Math.round(needGB),
-    context: 65536,
+    context: 131072,
     maxTokens: 16000,
     timeoutMinutes: 60,
     ...(argv.backend === "mlx" && { structuredOutput: false }),

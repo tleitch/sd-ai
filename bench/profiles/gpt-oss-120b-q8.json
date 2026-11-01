@@ -7,7 +7,7 @@
   "quant": "Q8_0",
   "source": "",
   "sizeGB": 59,
-  "context": 65536,
+  "context": 131072,
   "maxTokens": 16000,
   "timeoutMinutes": 60
 }

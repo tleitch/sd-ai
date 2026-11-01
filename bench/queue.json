@@ -1,7 +1,7 @@
 [
+  { "profile": "muse-spark-open-q3kxl", "tier": "quick", "boards": "cld,discuss", "removeAfter": false },
+  { "profile": "deepseek-v41-flash-1017-mlx-oq4e", "tier": "quick", "boards": "cld,discuss", "removeAfter": false },
   { "profile": "deepseek-v4-flash-q8kxl", "tier": "quick", "boards": "cld,discuss", "removeAfter": false },
-  { "profile": "qwen35-397b-mlx6", "tier": "quick", "boards": "cld,discuss", "removeAfter": true },
   { "profile": "gpt-oss-120b-q8", "tier": "quick", "boards": "cld,discuss", "removeAfter": false },
-  { "profile": "glm53-flash-q8", "tier": "quick", "boards": "cld,discuss", "removeAfter": false },
-  { "profile": "deepseek-v4-flash-mlx8", "tier": "quick", "boards": "cld,discuss", "removeAfter": false }
+  { "profile": "qwen35-397b-mlx6", "tier": "quick", "boards": "cld,discuss", "removeAfter": true }
 ]

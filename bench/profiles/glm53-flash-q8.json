@@ -7,7 +7,8 @@
   "quant": "Q8_0",
   "source": "",
   "sizeGB": 318,
-  "context": 65536,
+  "context": 131072,
   "maxTokens": 16000,
-  "timeoutMinutes": 60
+  "timeoutMinutes": 60,
+  "notes": "Weights deleted 2026-11-01 to make room for Muse Spark Open and DeepSeek V4.1; re-download with bench/intake.js before queueing."
 }

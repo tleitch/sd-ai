@@ -61,7 +61,8 @@ export async function startServer(profile, { logDir = os.tmpdir() } = {}) {
   let cmd;
   let args;
   if (profile.backend === "llamacpp") {
-    cmd = "llama-server";
+    // A profile can name its own build, for models that need an unreleased llama.cpp PR.
+    cmd = profile.serverBin ?? "llama-server";
     args = [
       "-m", firstShard(profile.weights),
       "--alias", profile.modelId.replace(/^local:/, ""),

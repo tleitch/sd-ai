@@ -7,8 +7,8 @@
   "quant": "MLX-8bit",
   "source": "mlx-community/deepseek-ai-DeepSeek-V4-Flash-8bit",
   "sizeGB": 282,
-  "notes": "Same model as the Q8KXL GGUF, for the llama.cpp vs MLX comparison. LM Studio: Structured Output must be ON for this model.",
-  "context": 65536,
+  "notes": "Same model as the Q8KXL GGUF, for the llama.cpp vs MLX comparison. LM Studio: Structured Output must be ON for this model. Weights deleted 2026-11-01 to make room for Muse Spark Open and DeepSeek V4.1; re-download with bench/intake.js before queueing.",
+  "context": 131072,
   "maxTokens": 16000,
   "timeoutMinutes": 60
 }
