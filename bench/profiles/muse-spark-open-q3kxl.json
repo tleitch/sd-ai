@@ -1,0 +1,14 @@
+{
+  "alias": "Muse-Spark-Open-UD-Q3KXL",
+  "family": "Muse Spark Open 816B-A42B",
+  "modelId": "local:muse-spark-open-q3kxl",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/bench/muse-spark-open-q3kxl/UD-Q3_K_XL",
+  "quant": "UD-Q3_K_XL",
+  "source": "unsloth/Muse-Spark-Open-816B-A42B-GGUF",
+  "sizeGB": 401,
+  "context": 131072,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60,
+  "added": "2026-11-02"
+}

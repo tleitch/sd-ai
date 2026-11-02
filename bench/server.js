@@ -42,8 +42,8 @@ function firstShard(weights) {
   return path.join(weights, ggufs[0]);
 }
 
-export async function startServer(profile, { logDir = os.tmpdir() } = {}) {
-  const baseURL = `http://127.0.0.1:${PORT}`;
+export async function startServer(profile, { logDir = os.tmpdir(), port = PORT } = {}) {
+  const baseURL = `http://127.0.0.1:${port}`;
   const log = fs.openSync(path.join(logDir, `bench-server-${profile.alias}.log`), "a");
 
   if (profile.backend === "lmstudio") {
@@ -71,12 +71,12 @@ export async function startServer(profile, { logDir = os.tmpdir() } = {}) {
       "--jinja",
       "--seed", "4242",
       "--host", "127.0.0.1",
-      "--port", String(PORT),
+      "--port", String(port),
       ...(profile.serverArgs ?? []),
     ];
   } else if (profile.backend === "mlx") {
     cmd = MLX_SERVER;
-    args = ["--model", profile.weights, "--host", "127.0.0.1", "--port", String(PORT), ...(profile.serverArgs ?? [])];
+    args = ["--model", profile.weights, "--host", "127.0.0.1", "--port", String(port), ...(profile.serverArgs ?? [])];
   } else {
     throw new Error(`unknown backend ${profile.backend}`);
   }

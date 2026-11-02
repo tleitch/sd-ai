@@ -4,7 +4,9 @@
 //   node bench/queue.js --list     # show the queue and what is done
 //
 // Each entry is { "profile": "<name>", "tier": "quick", "boards": "cld,discuss",
-// "removeAfter": false }. Progress is kept in $BENCH_ARCHIVE/queue-state.json, so the
+// "removeAfter": false }, or { "task": "calibrate-judge", "args": ["--all"] } to run a
+// bench script. After a model's Discussion run, its answers are graded by the local
+// judge (bench/regrade.js) once the model's server is down. Progress is kept in $BENCH_ARCHIVE/queue-state.json, so the
 // queue can be stopped and restarted; an entry that fails stops the queue and is retried
 // (resuming its in-progress results) on the next start. To stop after the current
 // entry: touch $BENCH_ARCHIVE/STOP
@@ -23,7 +25,8 @@ const queue = JSON.parse(fs.readFileSync(path.join(repoRoot, "bench/queue.json")
 fs.mkdirSync(archiveRoot, { recursive: true });
 const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : { done: {} };
 
-const keyOf = (e) => `${e.profile}|${e.tier}|${e.boards}`;
+const keyOf = (e) => (e.task ? `${e.task}|${(e.args ?? []).join(" ")}` : `${e.profile}|${e.tier}|${e.boards}`);
+const script = (name, args) => spawnSync(process.execPath, [path.join(repoRoot, "bench", `${name}.js`), ...args], { stdio: "inherit" });
 
 if (process.argv.includes("--list")) {
   for (const e of queue) console.log(`${state.done[keyOf(e)] ? `done ${state.done[keyOf(e)]}` : "pending   "}  ${keyOf(e)}`);
@@ -40,11 +43,9 @@ for (const entry of queue) {
 
   const profilePath = path.join(repoRoot, "bench/profiles", `${entry.profile}.json`);
   console.log(`\n##### ${new Date().toISOString()}  ${keyOf(entry)}`);
-  const run = spawnSync(
-    process.execPath,
-    [path.join(repoRoot, "bench/sweep.js"), "--profile", profilePath, "--tier", entry.tier, "--board", entry.boards],
-    { stdio: "inherit" }
-  );
+  const run = entry.task
+    ? script(entry.task, entry.args ?? [])
+    : script("sweep", ["--profile", profilePath, "--tier", entry.tier, "--board", entry.boards]);
   if (run.status !== 0) {
     console.error(`Stopped: ${keyOf(entry)} exited ${run.status}. Fix and re-run node bench/queue.js to resume it.`);
     process.exit(1);
@@ -53,8 +54,11 @@ for (const entry of queue) {
   state.done[keyOf(entry)] = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
 
-  if (entry.removeAfter) {
-    spawnSync(process.execPath, [path.join(repoRoot, "bench/intake.js"), "remove", "--profile", profilePath], { stdio: "inherit" });
+  // A judge failure leaves the run marked NEEDS_REGRADE for the next pass; it does not
+  // hold up the models behind it.
+  if (entry.boards?.includes("discuss") && script("regrade", ["--all"]).status !== 0) {
+    console.error("Grading failed; the run stays marked NEEDS_REGRADE. Retry: node bench/regrade.js --all");
   }
+  if (entry.removeAfter) script("intake", ["remove", "--profile", profilePath]);
 }
 console.log("\nQueue complete.");

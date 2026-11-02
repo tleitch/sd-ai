@@ -1,0 +1,6 @@
+date,alias,board,tier,engineConfig,category,passed,total,minutes
+2026-11-02,gpt-oss-120b-Q8,discuss,smoke,seldon-gpt-oss-120b-Q8-t0-p1,feedbackExplanation,3,4,0
+2026-11-02,gpt-oss-120b-Q8,discuss,smoke,seldon-gpt-oss-120b-Q8-t0-p1,modelBuildingSteps,2,2,0
+2026-11-02,gpt-oss-120b-Q8,discuss,smoke,seldon-gpt-oss-120b-Q8-t0-p1,errorFixingSuggestions,0,3,0
+2026-11-02,gpt-oss-120b-Q8,discuss,smoke,seldon-gpt-oss-120b-Q8-t0-p1,modelScoping,3,3,0
+2026-11-02,gpt-oss-120b-Q8,discuss,smoke,seldon-gpt-oss-120b-Q8-t0-p1,policyGuidance,4,8,0

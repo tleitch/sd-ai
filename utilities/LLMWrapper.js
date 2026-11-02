@@ -223,7 +223,12 @@ export class LLMWrapper {
     // DEEPSEEK_BASE_URL below and the <PROVIDER>_BASE_URL convention in
     // agent/utilities/nativeProviders.js); this is the same variable LMStudioLoader
     // reads, which carries no /v1 suffix, so it is appended here.
-    const lmStudioBase = process.env.LM_STUDIO_BASE_URL ?? 'http://localhost:1234';
+    // A local eval judge (SDAI_EVAL_MODEL) runs on its own server, SDAI_EVAL_BASE_URL,
+    // so it is never the model under test.
+    const isLocalJudge = parameters.underlyingModel === LLMWrapper.EVAL_MODEL && process.env.SDAI_EVAL_BASE_URL;
+    const lmStudioBase = isLocalJudge
+      ? process.env.SDAI_EVAL_BASE_URL
+      : (process.env.LM_STUDIO_BASE_URL ?? 'http://localhost:1234');
     this.#localBaseURL = `${lmStudioBase}/v1`;
 
     if (parameters.underlyingModel)
@@ -309,7 +314,8 @@ export class LLMWrapper {
 
   static BUILD_DEFAULT_MODEL = config.buildDefaultModel;
   static NON_BUILD_DEFAULT_MODEL = config.nonBuildDefaultModel;
-  static EVAL_MODEL = config.evalModel;
+  // Read when used, not at import, so a script can choose the judge (bench/regrade.js).
+  static get EVAL_MODEL() { return process.env.SDAI_EVAL_MODEL || config.evalModel; }
   
   static SCHEMA_STRINGS = {
     "from": "This is a variable which causes the to variable in this relationship that is between two variables, from and to.  The from variable is the equivalent of a cause.  The to variable is the equivalent of an effect",

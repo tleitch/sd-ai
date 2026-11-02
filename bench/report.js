@@ -15,9 +15,13 @@ import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
 import { leaderboardResultsPath, readLeaderboardFile } from "../evals/leaderboardFile.js";
+import { judge } from "./judge.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const historyFile = path.join(repoRoot, "bench/history.csv");
+const archiveRoot = process.env.BENCH_ARCHIVE ?? "/Volumes/Data/sd-ai-bench";
+// Written by bench/calibrate-judge.js: published cloud rows re-graded by the local judge.
+const calibrationFile = path.join(archiveRoot, "calibration/discussion.json");
 const HISTORY_COLUMNS = ["date", "alias", "board", "tier", "engineConfig", "category", "passed", "total", "minutes"];
 
 // The board names sweep.js uses, mapped to the published leaderboard modes.
@@ -87,7 +91,8 @@ export function summarizeRun(runDir, { profile, board, tier, minutes }) {
   const summary = [
     `# ${profile.alias} — ${board} (${tier})`,
     "",
-    `${date} · ${profile.backend} · ${profile.quant ?? ""} · ctx ${profile.context} · ${Math.round(minutes)} min · ${results.length} tests`,
+    `${date} · ${profile.backend} · ${profile.quant ?? ""} · ctx ${profile.context} · ${Math.round(minutes)} min · ${results.length} tests` +
+      (board === "discuss" ? ` · judge ${judge.name}` : ""),
     "",
     markdownTable(byConfig),
     "",
@@ -111,10 +116,22 @@ function readHistory() {
   return lines.map((l) => Object.fromEntries(l.split(",").map((v, i) => [cols[i], v])));
 }
 
+// The published cloud scores. On Discussion, configs the local judge has re-graded use its
+// verdicts, so they share a grader with the local runs; the rest are marked as still
+// carrying the upstream cloud judge's verdicts.
 function cloudScores(board) {
   const mode = PUBLISHED_MODE[board];
   const { results } = readLeaderboardFile(leaderboardResultsPath(mode));
-  return scoreResults(results);
+  if (board !== "discuss" || !fs.existsSync(calibrationFile)) return scoreResults(results);
+
+  const calibration = JSON.parse(fs.readFileSync(calibrationFile, "utf8"));
+  if (calibration.judge !== judge.name) return scoreResults(results);
+  const rows = Object.values(calibration.rows);
+  const regraded = new Set(rows.map((r) => r.engineConfigName));
+  const upstream = results
+    .filter((r) => !regraded.has(r.engineConfigName))
+    .map((r) => ({ ...r, engineConfigName: `${r.engineConfigName} (upstream judge)` }));
+  return scoreResults([...rows, ...upstream]);
 }
 
 async function main() {

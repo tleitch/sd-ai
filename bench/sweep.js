@@ -19,6 +19,7 @@ import { hideBin } from "yargs/helpers";
 
 import { startServer, stopServer } from "./server.js";
 import { summarizeRun } from "./report.js";
+import { judgeEnv } from "./judge.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const archiveRoot = process.env.BENCH_ARCHIVE ?? "/Volumes/Data/sd-ai-bench";
@@ -115,6 +116,9 @@ function runEvals(experimentFile, cwd, baseURL) {
         LM_STUDIO_BASE_URL: baseURL,
         SDAI_NONINTERACTIVE: "1",
         DOTENV_CONFIG_PATH: path.join(repoRoot, ".env"),
+        // Judged rows go to the local judge, which is down during a sweep, so they are
+        // left for bench/regrade.js rather than graded by the cloud default.
+        ...judgeEnv,
       },
     });
     child.on("exit", (code) => resolve(code ?? 1));
