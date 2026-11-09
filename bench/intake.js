@@ -39,14 +39,16 @@ async function repoSizeGB(repo, include) {
 
 async function add(argv) {
   fs.mkdirSync(modelsRoot, { recursive: true });
+  const dest = path.join(modelsRoot, argv.name);
   const needGB = await repoSizeGB(argv.repo, argv.include);
+  // An interrupted download resumes, so what is already in dest is not needed again.
+  const doneGB = fs.existsSync(dest) ? Number(execFileSync("du", ["-sk", dest], { encoding: "utf8" }).split("\t")[0]) * 1024 / 1e9 : 0;
   const haveGB = freeGB(modelsRoot);
-  console.log(`${argv.repo}: ${needGB.toFixed(0)} GB to download, ${haveGB.toFixed(0)} GB free`);
-  if (needGB + HEADROOM_GB > haveGB) {
+  console.log(`${argv.repo}: ${(needGB - doneGB).toFixed(0)} GB to download, ${haveGB.toFixed(0)} GB free`);
+  if (needGB - doneGB + HEADROOM_GB > haveGB) {
     throw new Error(`not enough room: remove a model first (node bench/intake.js remove --profile ...)`);
   }
 
-  const dest = path.join(modelsRoot, argv.name);
   const args = ["download", argv.repo, "--local-dir", dest];
   if (argv.include) args.push("--include", argv.include);
   execFileSync("hf", args, { stdio: "inherit" });
