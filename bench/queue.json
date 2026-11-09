@@ -1,6 +1,6 @@
 [
   {
-    "profile": "deepseek-v41-flash-1017-mlx-oq4e",
+    "profile": "deepseek-v41-flash-1017-iq3xxs",
     "tier": "quick",
     "boards": "cld,discuss",
     "removeAfter": false
