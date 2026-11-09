@@ -1,11 +1,5 @@
 [
   {
-    "profile": "muse-spark-open-q3kxl",
-    "tier": "quick",
-    "boards": "cld,discuss",
-    "removeAfter": false
-  },
-  {
     "profile": "deepseek-v41-flash-1017-mlx-oq4e",
     "tier": "quick",
     "boards": "cld,discuss",

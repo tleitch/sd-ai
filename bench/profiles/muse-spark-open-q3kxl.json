@@ -7,8 +7,26 @@
   "quant": "UD-Q3_K_XL",
   "source": "unsloth/Muse-Spark-Open-816B-A42B-GGUF",
   "sizeGB": 401,
-  "context": 131072,
-  "maxTokens": 16000,
-  "timeoutMinutes": 60,
-  "added": "2026-11-02"
+  "context": 196608,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "added": "2026-11-02",
+  "type": "reasoning",
+  "variations": {
+    "quick": [
+      {
+        "temperature": 0.1,
+        "top_p": 0.95
+      },
+      {
+        "temperature": 1,
+        "top_p": 1
+      }
+    ]
+  },
+  "serverArgs": [
+    "--chat-template-kwargs",
+    "{\"reasoning_effort\":\"high\"}"
+  ],
+  "blocked": "llama.cpp 0.8.0 and 0.9.0 cannot build a grammar sampler for this model (common_sampler_init fails; response_format is silently ignored), and without grammar the Q3 quant writes JS-style objects with unquoted keys, so every CLD test fails on JSON parsing. Re-queue once llama.cpp constrains output for Muse."
 }

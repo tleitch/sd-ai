@@ -1,0 +1,32 @@
+{
+  "alias": "DeepSeek-V4.1-Flash-1017-MLX-oQ4e",
+  "family": "DeepSeek V4.1 Flash 1017",
+  "modelId": "local:default_model",
+  "backend": "mlx",
+  "weights": "/Volumes/AI_Model_Drive/bench/deepseek-v41-flash-1017-mlx-oq4e",
+  "quant": "oQ4e",
+  "source": "mlx-community/DeepSeek-V4.1-Flash-1017-oQ4e-mtp",
+  "sizeGB": 432,
+  "context": 196608,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "structuredOutput": false,
+  "added": "2026-11-09",
+  "type": "reasoning",
+  "variations": {
+    "quick": [
+      {
+        "temperature": 0.1,
+        "top_p": 0.95
+      },
+      {
+        "temperature": 1,
+        "top_p": 1
+      }
+    ]
+  },
+  "serverArgs": [
+    "--chat-template-args",
+    "{\"reasoning_effort\":75}"
+  ]
+}
