@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { Agent, fetch as undiciFetch } from "undici";
 import { GoogleGenAI } from "@google/genai";
 import Anthropic from "@anthropic-ai/sdk";
 import { OpenRouter } from "@openrouter/sdk";
@@ -301,11 +302,18 @@ export class LLMWrapper {
             break;
         case ModelType.LLAMA:
             // Local LM Studio server
-            this.#openAIAPI = new OpenAI({
-                apiKey: 'junk', // required but unused
-                baseURL: this.#localBaseURL,
-                timeout: (parameters.timeoutMinutes ?? 30) * 60 * 1000,
-            });
+            {
+              const timeout = (parameters.timeoutMinutes ?? 30) * 60 * 1000;
+              // Node's fetch stops waiting for response headers after 5 minutes, whatever
+              // the SDK timeout; a local reasoning model can take longer than that.
+              const dispatcher = new Agent({ headersTimeout: timeout, bodyTimeout: timeout });
+              this.#openAIAPI = new OpenAI({
+                  apiKey: 'junk', // required but unused
+                  baseURL: this.#localBaseURL,
+                  timeout,
+                  fetch: (url, init) => undiciFetch(url, { ...init, dispatcher }),
+              });
+            }
             break;
     }
   }
