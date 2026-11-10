@@ -55,6 +55,9 @@ export const BOARDS = {
   sfd: {
     baseExperiment: "evals/experiments/leaderboardSFD.json",
     engines: { smoke: ["quantitative"], quick: ["quantitative"], full: ["quantitative"] },
+    // SFD is 93 long tests per variation; a reasoning model spends ~20 min on some of
+    // them, so it runs only its first (the paper's reasoning) variation here.
+    reasoningVariations: 1,
   },
 };
 
@@ -69,7 +72,9 @@ export function variationSuffix(v) {
 
 export function buildExperiment(profile, board, tier) {
   const base = JSON.parse(fs.readFileSync(path.join(repoRoot, BOARDS[board].baseExperiment), "utf8"));
-  const variations = profile.variations?.[tier] ?? TIERS[tier];
+  const allVariations = profile.variations?.[tier] ?? TIERS[tier];
+  const limit = profile.type === "reasoning" ? BOARDS[board].reasoningVariations : undefined;
+  const variations = limit ? allVariations.slice(0, limit) : allVariations;
   const exclude = new Set(profile.excludeGroups?.[board] ?? []);
 
   const engineConfigs = {};
