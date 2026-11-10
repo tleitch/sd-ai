@@ -23,7 +23,7 @@ process.env.SDAI_TEST_MODE = "true";
 
 const categoryPath = (category) => path.join(repoRoot, "evals/categories", `${category}.js`);
 const judged = {};
-const usesJudge = (category) => (judged[category] ??= categoryUsesLlmJudge(categoryPath(category)));
+export const usesJudge = (category) => (judged[category] ??= categoryUsesLlmJudge(categoryPath(category)));
 
 // A judged row still to grade: its judge failed, or its verdict is not from this judge.
 export const needsJudge = (row) => usesJudge(row.category) && (judgeFailed(row) || row.judge !== judge.name);

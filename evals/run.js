@@ -17,7 +17,7 @@ import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
 import { withCostAccounting } from "../utilities/costAccounting.js";
-import { ANTHROPIC_REFUSAL_PREFIX, LOCAL_CONTEXT_EXCEEDED_PREFIX } from "../utilities/LLMWrapper.js";
+import { ANTHROPIC_REFUSAL_PREFIX, LOCAL_CONTEXT_EXCEEDED_PREFIX, LOCAL_TOKEN_LIMIT_PREFIX } from "../utilities/LLMWrapper.js";
 import { printTable, pivotAndUnstack, uniqueFileId } from "./helpers.js";
 import {
   BASELINE_TOKEN_USAGE,
@@ -183,7 +183,13 @@ const TEST_LEVEL_ERROR_PREFIXES = [
     'SDCodeError',
     // A local model whose context window cannot hold this test's prompt.
     LOCAL_CONTEXT_EXCEEDED_PREFIX,
+    // A local model that spent its whole max_tokens budget without finishing an answer.
+    LOCAL_TOKEN_LIMIT_PREFIX,
 ];
+
+// Local runs use a fixed seed, so these come out the same on every attempt: score the
+// test as failed straight away rather than spend up to an hour regenerating it.
+const NO_RETRY_ERROR_PREFIXES = [LOCAL_CONTEXT_EXCEEDED_PREFIX, LOCAL_TOKEN_LIMIT_PREFIX];
 
 const isTestLevelError = (err) =>
     TEST_LEVEL_ERROR_PREFIXES.some((prefix) => err.includes(prefix));
@@ -544,6 +550,7 @@ const runSingleTest = async (
       // sibling, regenerates rather than inheriting the failure.
       generationCache.delete(generationKey);
       attemptErrors.push({ attempt: attempt + 1, error: generateResponse.err });
+      if (NO_RETRY_ERROR_PREFIXES.some((prefix) => String(generateResponse.err).includes(prefix))) break;
 
       if (attempt < MAX_GENERATION_RETRIES) {
         // Backing off matters more than retrying: a 429 or an overloaded provider is

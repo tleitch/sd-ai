@@ -1,6 +1,6 @@
 // Run one local model through one or more leaderboards.
 //
-//   node bench/sweep.js --profile bench/profiles/<name>.json [--board cld,discuss] [--tier quick|full] [--no-serve]
+//   node bench/sweep.js --profile bench/profiles/<name>.json [--board cld,discuss,sfd] [--tier quick|full] [--no-serve]
 //
 // For each board this generates an ordinary evals experiment (one engine config per
 // engine x sampling variation), starts the model's inference server, runs
@@ -51,6 +51,10 @@ export const BOARDS = {
   discuss: {
     baseExperiment: "evals/experiments/leaderboardDiscuss.json",
     engines: { smoke: ["seldon"], quick: ["seldon"], full: ["seldon"] },
+  },
+  sfd: {
+    baseExperiment: "evals/experiments/leaderboardSFD.json",
+    engines: { smoke: ["quantitative"], quick: ["quantitative"], full: ["quantitative"] },
   },
 };
 

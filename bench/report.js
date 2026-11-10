@@ -20,12 +20,15 @@ import { judge } from "./judge.js";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const historyFile = path.join(repoRoot, "bench/history.csv");
 const archiveRoot = process.env.BENCH_ARCHIVE ?? "/Volumes/Data/sd-ai-bench";
-// Written by bench/calibrate-judge.js: published cloud rows re-graded by the local judge.
-const calibrationFile = path.join(archiveRoot, "calibration/discussion.json");
+// Written by bench/calibrate-judge.js: published cloud rows re-graded by the local judge,
+// one file per published leaderboard mode.
+export const calibrationPath = (mode) => path.join(archiveRoot, "calibration", `${mode}.json`);
 const HISTORY_COLUMNS = ["date", "alias", "board", "tier", "engineConfig", "category", "passed", "total", "minutes"];
 
 // The board names sweep.js uses, mapped to the published leaderboard modes.
-const PUBLISHED_MODE = { cld: "cld", discuss: "discussion" };
+export const PUBLISHED_MODE = { cld: "cld", discuss: "discussion", sfd: "sfd" };
+// Boards with LLM-judged categories (all of Discussion; two SFD categories).
+export const JUDGED_BOARDS = ["discuss", "sfd"];
 
 export function scoreResults(results) {
   const byConfig = {};
@@ -92,7 +95,7 @@ export function summarizeRun(runDir, { profile, board, tier, minutes }) {
     `# ${profile.alias} — ${board} (${tier})`,
     "",
     `${date} · ${profile.backend} · ${profile.quant ?? ""} · ctx ${profile.context} · ${Math.round(minutes)} min · ${results.length} tests` +
-      (board === "discuss" ? ` · judge ${judge.name}` : ""),
+      (JUDGED_BOARDS.includes(board) ? ` · judge ${judge.name}` : ""),
     "",
     markdownTable(byConfig),
     "",
@@ -116,22 +119,27 @@ function readHistory() {
   return lines.map((l) => Object.fromEntries(l.split(",").map((v, i) => [cols[i], v])));
 }
 
-// The published cloud scores. On Discussion, configs the local judge has re-graded use its
-// verdicts, so they share a grader with the local runs; the rest are marked as still
-// carrying the upstream cloud judge's verdicts.
+// The published cloud scores. On judged boards, configs the local judge has re-graded use
+// its verdicts on the judged rows (other rows are deterministic and kept as published), so
+// they share a grader with the local runs; the rest are marked as still carrying the
+// upstream cloud judge's verdicts.
 function cloudScores(board) {
   const mode = PUBLISHED_MODE[board];
   const { results } = readLeaderboardFile(leaderboardResultsPath(mode));
-  if (board !== "discuss" || !fs.existsSync(calibrationFile)) return scoreResults(results);
+  if (!JUDGED_BOARDS.includes(board)) return scoreResults(results);
 
-  const calibration = JSON.parse(fs.readFileSync(calibrationFile, "utf8"));
-  if (calibration.judge !== judge.name) return scoreResults(results);
-  const rows = Object.values(calibration.rows);
-  const regraded = new Set(rows.map((r) => r.engineConfigName));
-  const upstream = results
-    .filter((r) => !regraded.has(r.engineConfigName))
-    .map((r) => ({ ...r, engineConfigName: `${r.engineConfigName} (upstream judge)` }));
-  return scoreResults([...rows, ...upstream]);
+  const file = calibrationPath(mode);
+  const calibration = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+  const rejudged = calibration?.judge === judge.name ? calibration.rows : {};
+  const regraded = new Set(Object.values(rejudged).map((r) => r.engineConfigName));
+  const rowKey = (r) => [r.engineConfigName, r.category, r.group, r.name].join("|");
+  return scoreResults(
+    results.map((r) =>
+      regraded.has(r.engineConfigName)
+        ? rejudged[rowKey(r)] ?? r
+        : { ...r, engineConfigName: `${r.engineConfigName} (upstream judge)` }
+    )
+  );
 }
 
 async function main() {

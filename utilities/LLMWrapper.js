@@ -33,6 +33,9 @@ export const LOCAL_MODEL_PREFIX = 'local:';
 // eval harness scores as a failure. The pattern covers llama-server, mlx_lm.server and
 // LM Studio wordings.
 export const LOCAL_CONTEXT_EXCEEDED_PREFIX = 'Prompt exceeds the local model context window';
+// A local model that used its whole max_tokens budget (typically reasoning that never
+// reaches an answer). Its output is cut off, so there is nothing to grade.
+export const LOCAL_TOKEN_LIMIT_PREFIX = 'Local model reached max_tokens without finishing';
 const LOCAL_CONTEXT_ERROR_REGEX = /context (size|length|window)|maximum context|too many tokens/i;
 
 
@@ -990,6 +993,9 @@ export class LLMWrapper {
       throw err;
     }
     this.#tokenReporter.report({ provider: Provider.OPENAI, model, usage: completion.usage, clientKey: this.#clientKey, source: this.#source });
+    if (this.model.kind === ModelType.LLAMA && completion.choices[0].finish_reason === 'length') {
+      throw new Error(`${LOCAL_TOKEN_LIMIT_PREFIX} (${completionParams.max_tokens ?? 'server default'} tokens, ${completion.usage?.completion_tokens ?? '?'} generated)`);
+    }
     const message = completion.choices[0].message;
     // Reasoning models (e.g. GLM-5) emit chain-of-thought in reasoning_content and
     // leave content null. Try to extract a valid JSON block from the reasoning text

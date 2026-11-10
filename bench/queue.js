@@ -3,9 +3,9 @@
 //   node bench/queue.js            # run everything not yet done
 //   node bench/queue.js --list     # show the queue and what is done
 //
-// Each entry is { "profile": "<name>", "tier": "quick", "boards": "cld,discuss",
+// Each entry is { "profile": "<name>", "tier": "quick", "boards": "cld,discuss,sfd",
 // "removeAfter": false }, or { "task": "calibrate-judge", "args": ["--all"] } to run a
-// bench script. After a model's Discussion run, its answers are graded by the local
+// bench script. After a model's Discussion or SFD run, its judged answers are graded by the local
 // judge (bench/regrade.js) once the model's server is down. Progress is kept in $BENCH_ARCHIVE/queue-state.json, so the
 // queue can be stopped and restarted; an entry that fails stops the queue and is retried
 // (resuming its in-progress results) on the next start. To stop after the current
@@ -56,7 +56,8 @@ for (const entry of queue) {
 
   // A judge failure leaves the run marked NEEDS_REGRADE for the next pass; it does not
   // hold up the models behind it.
-  if (entry.boards?.includes("discuss") && script("regrade", ["--all"]).status !== 0) {
+  const judged = ["discuss", "sfd"].some((b) => entry.boards?.split(",").includes(b));
+  if (judged && script("regrade", ["--all"]).status !== 0) {
     console.error("Grading failed; the run stays marked NEEDS_REGRADE. Retry: node bench/regrade.js --all");
   }
   if (entry.removeAfter) script("intake", ["remove", "--profile", profilePath]);
