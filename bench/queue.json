@@ -2,7 +2,7 @@
   {
     "profile": "deepseek-v41-flash-1017-iq3xxs",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "removeAfter": false
   },
   {
@@ -10,21 +10,25 @@
     "args": []
   },
   {
+    "task": "calibrate-judge",
+    "args": ["--board", "sfd"]
+  },
+  {
     "profile": "deepseek-v4-flash-q8kxl",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "removeAfter": false
   },
   {
     "profile": "gpt-oss-120b-q8",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "removeAfter": false
   },
   {
     "profile": "qwen35-397b-mlx6",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "removeAfter": true
   }
 ]

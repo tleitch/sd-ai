@@ -1,6 +1,6 @@
 # Local LLM benchmarking — weekly pipeline
 
-Runs newly released open-weight models through the sd-ai CLD and Discussion
+Runs newly released open-weight models through the sd-ai CLD, Discussion and SFD
 leaderboards on the Mac Studio (M3 Ultra, 512 GB), continuing the study in
 `private-notes/cld-benchmark-paper.tex` (main checkout). It sits on top of the
 upstream `evals/run.js`; nothing here changes how tests are graded.
@@ -38,14 +38,16 @@ caffeinate -i node bench/queue.js
 # 4. compare
 node bench/report.js --board cld --cloud
 node bench/report.js --board discuss --cloud
+node bench/report.js --board sfd --cloud
 ```
 
 ### The Discussion judge
 
-Discussion answers are graded by an LLM judge. Upstream uses a cloud model
-(`config.evalModel`); here a **local judge** grades every Discussion verdict, local and
+Discussion answers, and two SFD categories (`variableDocumentation`,
+`quantitativeErrorFixing`), are graded by an LLM judge. Upstream uses a cloud model
+(`config.evalModel`); here a **local judge** grades every judged verdict, local and
 cloud alike (`bench/judge.json`: gpt-oss-120b Q8, reasoning high, temp 0.1, port 8189).
-It never shares memory with the model under test: a sweep leaves its Discussion answers
+It never shares memory with the model under test: a sweep leaves its judged answers
 ungraded (`NEEDS_REGRADE.json`, kept out of `history.csv`), and once the model's server
 is down the queue runs `node bench/regrade.js --all`, which starts the judge, grades, and
 stops it. Rows record the judge that graded them (`row.judge`); changing `judge.json`
@@ -54,14 +56,16 @@ makes `regrade.js` grade them again.
 The cloud baselines are re-graded by the same judge:
 
 ```bash
-node bench/calibrate-judge.js          # six configs, frontier to small open models
-node bench/calibrate-judge.js --all    # every current-generation config
+node bench/calibrate-judge.js               # Discussion: six configs, frontier to small open models
+node bench/calibrate-judge.js --board sfd   # SFD's judged categories, same six models
+node bench/calibrate-judge.js --all         # every current-generation config
 ```
 
 This writes the re-judged rows to `$BENCH_ARCHIVE/calibration/` (the published file is
 never touched) and agreement with upstream's verdicts per config to
-`bench/judge-calibration.csv`. `report.js --board discuss --cloud` then shows re-judged
-cloud configs as they are, and marks the rest `(upstream judge)`.
+`bench/judge-calibration.csv`. `report.js --board discuss|sfd --cloud` then shows re-judged
+cloud configs with the local judge's verdicts on their judged rows, and marks the rest
+`(upstream judge)`.
 
 The judge is also a contestant: gpt-oss-120b's own Discussion score is self-graded, so
 read it with that in mind.
@@ -72,7 +76,9 @@ Re-running a stopped or crashed sweep resumes from its `_in_progress.jsonl`.
 ## Method
 
 Fixed across runs: KV cache unquantised, seed 4242, sequential requests. Context is each
-model's native maximum, capped at 256k. (The paper used 64k; the `covidDelayErrors`
+model's native maximum, capped at 256k. A model that spends its whole `maxTokens` budget
+without finishing (usually reasoning that never reaches an answer) fails that test, with
+no retries: the seed is fixed, so a retry repeats it. (The paper used 64k; the `covidDelayErrors`
 Discussion tests need up to ~153k tokens.) A prompt that does not fit a model's window is
 scored as a failed test, not an outage — that is a real limit of the model.
 
