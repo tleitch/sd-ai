@@ -4,11 +4,12 @@
 //   node bench/queue.js --list     # show the queue and what is done
 //
 // Each entry is { "profile": "<name>", "tier": "quick", "boards": "cld,discuss,sfd",
-// "removeAfter": false }, or { "task": "calibrate-judge", "args": ["--all"] } to run a
+// "removeAfter": false, "optional": false }, or { "task": "calibrate-judge", "args": ["--all"] } to run a
 // bench script. After a model's Discussion or SFD run, its judged answers are graded by the local
 // judge (bench/regrade.js) once the model's server is down. Progress is kept in $BENCH_ARCHIVE/queue-state.json, so the
 // queue can be stopped and restarted; an entry that fails stops the queue and is retried
-// (resuming its in-progress results) on the next start. To stop after the current
+// (resuming its in-progress results) on the next start; an "optional" entry that fails
+// is skipped for now instead. queue.json is re-read before each entry. To stop after the current
 // entry: touch $BENCH_ARCHIVE/STOP
 
 import { spawnSync } from "child_process";
@@ -21,7 +22,9 @@ const archiveRoot = process.env.BENCH_ARCHIVE ?? "/Volumes/Data/sd-ai-bench";
 const stateFile = path.join(archiveRoot, "queue-state.json");
 const stopFile = path.join(archiveRoot, "STOP");
 
-const queue = JSON.parse(fs.readFileSync(path.join(repoRoot, "bench/queue.json"), "utf8"));
+// Re-read before every entry, so entries can be added while the queue runs.
+const readQueue = () => JSON.parse(fs.readFileSync(path.join(repoRoot, "bench/queue.json"), "utf8"));
+const queue = readQueue();
 fs.mkdirSync(archiveRoot, { recursive: true });
 const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : { done: {} };
 
@@ -33,8 +36,11 @@ if (process.argv.includes("--list")) {
   process.exit(0);
 }
 
-for (const entry of queue) {
-  if (state.done[keyOf(entry)]) continue;
+// Optional entries that failed in this pass; retried on the next start.
+const skipped = new Set();
+for (;;) {
+  const entry = readQueue().find((e) => !state.done[keyOf(e)] && !skipped.has(keyOf(e)));
+  if (!entry) break;
   if (fs.existsSync(stopFile)) {
     fs.rmSync(stopFile);
     console.log("STOP file found — stopping before", keyOf(entry));
@@ -46,6 +52,11 @@ for (const entry of queue) {
   const run = entry.task
     ? script(entry.task, entry.args ?? [])
     : script("sweep", ["--profile", profilePath, "--tier", entry.tier, "--board", entry.boards]);
+  if (run.status !== 0 && entry.optional) {
+    console.error(`Optional entry failed: ${keyOf(entry)} exited ${run.status}; continuing with the rest.`);
+    skipped.add(keyOf(entry));
+    continue;
+  }
   if (run.status !== 0) {
     console.error(`Stopped: ${keyOf(entry)} exited ${run.status}. Fix and re-run node bench/queue.js to resume it.`);
     process.exit(1);
