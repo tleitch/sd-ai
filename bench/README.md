@@ -93,8 +93,10 @@ chat template so models are compared at the same effort.
 | `quick` | 0 / 1.0 · 0 / 0.9 / 20 | qualitative, seldon | default weekly run |
 | `full` | the paper's four | + qualitative-zero | headline models, ~monthly |
 
-On SFD, reasoning profiles run only their first variation (0.1 / 0.95): its 93 tests take
-up to ~20 min each on a reasoning model, and two variations would take days.
+On SFD, reasoning profiles run one variation, the vendor's recommended sampling (the
+profile entry marked `vendor: true`; `reasoning-profile.js` sets it). Its 93 tests take up
+to ~20 min each on a reasoning model, so two variations would take days, and at 0.1 / 0.95
+DeepSeek V4.1 looped to the token cap on most failures, which measures looping, not SFD.
 
 A profile can override its variations (`"variations": {"quick": [...]}`) and exclude
 test groups (`"excludeGroups": {"discuss": ["covidDelayErrors"]}`).

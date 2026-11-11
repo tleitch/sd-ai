@@ -16,7 +16,7 @@ profile.type = "reasoning";
 profile.variations = {
   quick: [
     { temperature: 0.1, top_p: 0.95 },
-    { temperature: Number(vendorTemp), top_p: Number(vendorTopP) },
+    { temperature: Number(vendorTemp), top_p: Number(vendorTopP), vendor: true },
   ],
 };
 const flag = profile.backend === "mlx" ? "--chat-template-args" : "--chat-template-kwargs";

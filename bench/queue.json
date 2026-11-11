@@ -2,8 +2,9 @@
   {
     "profile": "deepseek-v41-flash-1017-iq3xxs",
     "tier": "quick",
-    "boards": "cld,discuss,sfd",
-    "removeAfter": false
+    "boards": "sfd",
+    "removeAfter": false,
+    "note": "CLD and Discussion quick finished 2026-11-10; SFD restarted at the vendor setting (t1)."
   },
   {
     "task": "calibrate-judge",
