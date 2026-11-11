@@ -11,7 +11,24 @@
   },
   {
     "task": "calibrate-judge",
-    "args": ["--board", "sfd"]
+    "args": [
+      "--board",
+      "sfd"
+    ]
+  },
+  {
+    "profile": "muse-spark-open-q3kxl",
+    "tier": "smoke",
+    "boards": "cld",
+    "removeAfter": false,
+    "optional": true
+  },
+  {
+    "profile": "muse-spark-open-q3kxl",
+    "tier": "quick",
+    "boards": "cld,discuss,sfd",
+    "removeAfter": false,
+    "optional": true
   },
   {
     "profile": "deepseek-v4-flash-q8kxl",

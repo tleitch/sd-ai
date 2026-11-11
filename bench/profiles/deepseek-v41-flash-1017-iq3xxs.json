@@ -1,0 +1,31 @@
+{
+  "alias": "DeepSeek-V4.1-Flash-1017-UD-IQ3XXS",
+  "family": "DeepSeek V4.1 Flash 1017",
+  "modelId": "local:deepseek-v41-flash-1017-iq3xxs",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/bench/deepseek-v41-flash-1017-iq3xxs/UD-IQ3_XXS",
+  "quant": "UD-IQ3_XXS",
+  "source": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+  "sizeGB": 395,
+  "context": 196608,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "added": "2026-11-09",
+  "type": "reasoning",
+  "variations": {
+    "quick": [
+      {
+        "temperature": 0.1,
+        "top_p": 0.95
+      },
+      {
+        "temperature": 1,
+        "top_p": 1
+      }
+    ]
+  },
+  "serverArgs": [
+    "--chat-template-kwargs",
+    "{\"reasoning_effort\":75}"
+  ]
+}

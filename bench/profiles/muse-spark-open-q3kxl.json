@@ -28,6 +28,7 @@
     "--chat-template-kwargs",
     "{\"reasoning_effort\":\"high\"}"
   ],
-  "blocked": "llama.cpp 0.8.0 and 0.9.0 cannot build a grammar sampler for this model (common_sampler_init fails; response_format is silently ignored), and without grammar the Q3 quant writes JS-style objects with unquoted keys, so every CLD test fails on JSON parsing. Re-queue once llama.cpp constrains output for Muse.",
-  "blockedIssue": "https://github.com/ggml-org/llama.cpp/issues/31950"
+  "blocked": "Re-testing on llama.cpp b12282, which includes the fix for ggml-org/llama.cpp#31950 (PR 32017).",
+  "blockedIssue": "https://github.com/ggml-org/llama.cpp/issues/31950",
+  "serverBin": "/Volumes/Data/llama.cpp-builds/b12282/llama-b12282/llama-server"
 }
