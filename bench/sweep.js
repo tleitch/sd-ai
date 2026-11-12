@@ -121,7 +121,8 @@ async function applyGroupFilters(experiment, exclude, tier) {
 
 function runEvals(experimentFile, cwd, baseURL) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [path.join(repoRoot, "evals/run.js"), "-e", experimentFile], {
+    const child = spawn("node", // PATH node; see queue.js
+       [path.join(repoRoot, "evals/run.js"), "-e", experimentFile], {
       cwd,
       stdio: "inherit",
       env: {
