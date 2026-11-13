@@ -1,6 +1,23 @@
 {
-  "profile": "gpt-oss-120b-q8",
-  "name": "gpt-oss-120b-Q8 (reasoning high, t0.1)",
-  "port": 8189,
-  "serverArgs": ["--chat-template-kwargs", "{\"reasoning_effort\":\"high\"}", "--temp", "0.1", "--top-p", "0.95"]
+  "primary": "gemini-3.8-flash",
+  "judges": {
+    "gemini-3.8-flash": {
+      "name": "gemini-3.8-flash",
+      "model": "gemini-3.8-flash",
+      "upstream": true
+    },
+    "gpt-oss-120b-q8": {
+      "name": "gpt-oss-120b-Q8 (reasoning high, t0.1)",
+      "profile": "gpt-oss-120b-q8",
+      "port": 8189,
+      "serverArgs": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"high\"}",
+        "--temp",
+        "0.1",
+        "--top-p",
+        "0.95"
+      ]
+    }
+  }
 }

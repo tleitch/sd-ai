@@ -130,8 +130,8 @@ function runEvals(experimentFile, cwd, baseURL) {
         LM_STUDIO_BASE_URL: baseURL,
         SDAI_NONINTERACTIVE: "1",
         DOTENV_CONFIG_PATH: path.join(repoRoot, ".env"),
-        // Judged rows go to the local judge, which is down during a sweep, so they are
-        // left for bench/regrade.js rather than graded by the cloud default.
+        // Judged rows go to the primary judge: a cloud judge grades them as they run; a
+        // local judge is down during a sweep, so they are left for bench/regrade.js.
         ...judgeEnv,
       },
     });

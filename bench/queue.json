@@ -32,6 +32,31 @@
     "optional": true
   },
   {
+    "task": "regrade",
+    "args": [
+      "--judged"
+    ],
+    "optional": true
+  },
+  {
+    "task": "calibrate-judge",
+    "args": [
+      "--judge",
+      "gemini-3.8-flash"
+    ],
+    "optional": true
+  },
+  {
+    "task": "calibrate-judge",
+    "args": [
+      "--board",
+      "sfd",
+      "--judge",
+      "gemini-3.8-flash"
+    ],
+    "optional": true
+  },
+  {
     "profile": "deepseek-v4-flash-q8kxl",
     "tier": "quick",
     "boards": "cld,discuss,sfd",

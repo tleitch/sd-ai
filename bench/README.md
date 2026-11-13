@@ -15,9 +15,9 @@ upstream `evals/run.js`; nothing here changes how tests are graded.
 | `bench/queue.js` | works through the queue unattended, resumable |
 | `bench/intake.js` | `add` downloads a model + writes its profile; `remove` deletes weights |
 | `bench/report.js` | score table across runs, optionally with the published cloud leaderboard |
-| `bench/judge.json`, `judge.js` | the local Discussion judge |
-| `bench/regrade.js` | grades held-back Discussion runs with the judge |
-| `bench/calibrate-judge.js` | re-grades published cloud rows with the judge; agreement in `judge-calibration.csv` |
+| `bench/judge.json`, `judge.js` | the judges: Gemini 3.8 Flash (primary), gpt-oss-120b (second) |
+| `bench/regrade.js` | grades judged rows not yet graded by a judge |
+| `bench/calibrate-judge.js` | re-grades published cloud rows with a judge; agreement in `judge-calibration.csv` |
 | `bench/history.csv` | per-category scores of every run (committed) |
 | `bench/legacy/` | the paper's model profiles and run configs, kept for reproducibility |
 | `/Volumes/Data/sd-ai-bench/runs/` | raw results, generated experiments, summaries (not in git) |
@@ -41,34 +41,47 @@ node bench/report.js --board discuss --cloud
 node bench/report.js --board sfd --cloud
 ```
 
-### The Discussion judge
+### The judge
 
 Discussion answers, and two SFD categories (`variableDocumentation`,
-`quantitativeErrorFixing`), are graded by an LLM judge. Upstream uses a cloud model
-(`config.evalModel`); here a **local judge** grades every judged verdict, local and
-cloud alike (`bench/judge.json`: gpt-oss-120b Q8, reasoning high, temp 0.1, port 8189).
-It never shares memory with the model under test: a sweep leaves its judged answers
-ungraded (`NEEDS_REGRADE.json`, kept out of `history.csv`), and once the model's server
-is down the queue runs `node bench/regrade.js --all`, which starts the judge, grades, and
-stops it. Rows record the judge that graded them (`row.judge`); changing `judge.json`
-makes `regrade.js` grade them again.
+`quantitativeErrorFixing`), are graded by an LLM judge (`bench/judge.json`).
 
-The cloud baselines are re-graded by the same judge:
+- **Primary: `gemini-3.8-flash`**, upstream's own judge (`config.evalModel`), so local rows
+  are graded exactly as the published cloud rows are. It needs `GEMINI_API_KEY`, read from
+  `$BENCH_ARCHIVE/judge.env` (`export GEMINI_API_KEY=...`). Being a cloud model, it grades
+  during the sweep; a judge failure (outage, billing) leaves rows ungraded
+  (`NEEDS_REGRADE.json`, kept out of `history.csv`).
+- **Second: gpt-oss-120b Q8** (reasoning high, temp 0.1, port 8189), local, run only while
+  no model is loaded. Kept as a robustness check on the primary.
+
+After each judged model the queue runs `node bench/regrade.js --judged`, which grades every
+run with a row the primary has not graded: new runs, rows left by a judge outage, and runs
+graded by an earlier judge. The primary's verdict is the row's verdict (`row.judge`); a
+verdict it replaces moves to `row.otherJudges`, and the run is re-scored (its
+`history.csv` rows are replaced). A second judge adds verdicts without changing scores:
 
 ```bash
-node bench/calibrate-judge.js               # Discussion: six configs, frontier to small open models
-node bench/calibrate-judge.js --board sfd   # SFD's judged categories, same six models
-node bench/calibrate-judge.js --all         # every current-generation config
+node bench/regrade.js --judged --judge gpt-oss-120b-q8   # needs the GPU: run between models
 ```
 
-This writes the re-judged rows to `$BENCH_ARCHIVE/calibration/` (the published file is
-never touched) and agreement with upstream's verdicts per config to
-`bench/judge-calibration.csv`. `report.js --board discuss|sfd --cloud` then shows re-judged
-cloud configs with the local judge's verdicts on their judged rows, and marks the rest
-`(upstream judge)`.
+Calibration re-grades published cloud rows with a judge:
 
-The judge is also a contestant: gpt-oss-120b's own Discussion score is self-graded, so
-read it with that in mind.
+```bash
+node bench/calibrate-judge.js --judge gemini-3.8-flash               # Discussion, six configs
+node bench/calibrate-judge.js --judge gemini-3.8-flash --board sfd   # SFD's judged categories
+node bench/calibrate-judge.js --judge gpt-oss-120b-q8 [--board sfd]  # second judge
+node bench/calibrate-judge.js --all                                   # every current-generation config
+```
+
+Results go to `$BENCH_ARCHIVE/calibration/<mode>-<judge>.json` (the published file is never
+touched); agreement with the published verdicts, per judge and config, to
+`bench/judge-calibration.csv`. For Gemini 3.8 Flash this measures how repeatable upstream's
+grading is. With the upstream judge as primary, `report.js --cloud` uses the published
+cloud rows as they are; were the primary changed, it would use that judge's calibration
+rows and mark the rest `(upstream judge)`.
+
+Every judge is also a contestant (Gemini 3.8 Flash and gpt-oss-120b both have rows), so
+their own judged scores are self-graded.
 
 Stop the queue after the current model: `touch /Volumes/Data/sd-ai-bench/STOP`.
 Re-running a stopped or crashed sweep resumes from its `_in_progress.jsonl`.
@@ -106,9 +119,9 @@ name (`deepseek-*` and `gpt-*` otherwise route to cloud APIs). `temperature` is 
 through on the local path only; upstream dropped it for cloud models.
 
 **Comparability with the paper:** the paper's Discussion scores were graded by
-upstream's cloud judge, and upstream has since changed that judge (now
-`gemini-3.8-flash`); from here on the local judge grades everything. Discussion scores from
-before and after are not directly comparable; the reference model (DeepSeek V4 Flash Q8_K_XL, kept on the
+upstream's cloud judge of the time (Gemini 3.6/3.7 Flash); upstream now uses, and this
+bench grades with, `gemini-3.8-flash`. Discussion scores from before and after are not
+directly comparable; the reference model (DeepSeek V4 Flash Q8_K_XL, kept on the
 drive) anchors comparisons from here on.
 
 ## Backends

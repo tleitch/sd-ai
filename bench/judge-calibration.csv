@@ -1,0 +1,13 @@
+judge,board,engineConfig,rows,agree,publishedPass,judgePass
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-claude-opus-5-5,45,40,41,42
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-deepseek-v4-flash,45,41,32,36
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-gemini-3.8-flash,45,40,36,39
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-glm-5.3,45,37,27,35
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-gpt-6.1-sol,45,39,35,41
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-qwen3.6-27b,45,41,14,18
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",sfd,quantitative-claude-opus-5-5,14,12,12,12
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",sfd,quantitative-deepseek-v4-flash,14,12,5,3
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",sfd,quantitative-gemini-3.8-flash,14,13,12,11
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",sfd,quantitative-glm-5.3,14,13,9,8
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",sfd,quantitative-gpt-6.1-sol,14,13,11,10
+"gpt-oss-120b-Q8 (reasoning high, t0.1)",sfd,quantitative-qwen3.6-27b,14,12,8,10

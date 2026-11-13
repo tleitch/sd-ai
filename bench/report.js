@@ -15,14 +15,14 @@ import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
 import { leaderboardResultsPath, readLeaderboardFile } from "../evals/leaderboardFile.js";
-import { judge } from "./judge.js";
+import { judge, judgeKey, primaryJudge, primaryKey } from "./judge.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const historyFile = path.join(repoRoot, "bench/history.csv");
 const archiveRoot = process.env.BENCH_ARCHIVE ?? "/Volumes/Data/sd-ai-bench";
-// Written by bench/calibrate-judge.js: published cloud rows re-graded by the local judge,
-// one file per published leaderboard mode.
-export const calibrationPath = (mode) => path.join(archiveRoot, "calibration", `${mode}.json`);
+// Written by bench/calibrate-judge.js: published cloud rows re-graded by a judge, one file
+// per board and judge.
+export const calibrationPath = (mode, key = judgeKey) => path.join(archiveRoot, "calibration", `${mode}-${key}.json`);
 const HISTORY_COLUMNS = ["date", "alias", "board", "tier", "engineConfig", "category", "passed", "total", "minutes"];
 
 // The board names sweep.js uses, mapped to the published leaderboard modes.
@@ -112,6 +112,21 @@ export function summarizeRun(runDir, { profile, board, tier, minutes }) {
   fs.appendFileSync(historyFile, rows.join("\n") + "\n");
 }
 
+// Re-summarise a finished run after its judged rows were re-graded by another judge: its
+// old history rows are replaced (keeping the run's minutes), then summarizeRun writes anew.
+export function resummarize(runDir) {
+  const profile = JSON.parse(fs.readFileSync(path.join(runDir, "profile.json"), "utf8"));
+  const [board, tier] = path.basename(runDir).slice(profile.alias.length + 1).split("_");
+  const same = (r) => r.alias === profile.alias && r.board === board && r.tier === tier;
+  const history = readHistory();
+  const minutes = Math.max(0, ...history.filter(same).map((r) => Number(r.minutes)));
+  if (fs.existsSync(historyFile)) {
+    const kept = history.filter((r) => !same(r)).map((r) => HISTORY_COLUMNS.map((c) => r[c]).join(","));
+    fs.writeFileSync(historyFile, [HISTORY_COLUMNS.join(","), ...kept].join("\n") + "\n");
+  }
+  summarizeRun(runDir, { profile, board, tier, minutes });
+}
+
 function readHistory() {
   if (!fs.existsSync(historyFile)) return [];
   const [header, ...lines] = fs.readFileSync(historyFile, "utf8").trim().split("\n");
@@ -119,18 +134,18 @@ function readHistory() {
   return lines.map((l) => Object.fromEntries(l.split(",").map((v, i) => [cols[i], v])));
 }
 
-// The published cloud scores. On judged boards, configs the local judge has re-graded use
-// its verdicts on the judged rows (other rows are deterministic and kept as published), so
-// they share a grader with the local runs; the rest are marked as still carrying the
-// upstream cloud judge's verdicts.
+// The published cloud scores. When the primary judge is upstream's own (Gemini 3.8 Flash),
+// they are used as published. Otherwise, on judged boards, configs the primary judge has
+// re-graded (bench/calibrate-judge.js) use its verdicts on the judged rows (other rows are
+// deterministic and kept as published), and the rest are marked "(upstream judge)".
 function cloudScores(board) {
   const mode = PUBLISHED_MODE[board];
   const { results } = readLeaderboardFile(leaderboardResultsPath(mode));
-  if (!JUDGED_BOARDS.includes(board)) return scoreResults(results);
+  if (!JUDGED_BOARDS.includes(board) || primaryJudge.upstream) return scoreResults(results);
 
-  const file = calibrationPath(mode);
+  const file = calibrationPath(mode, primaryKey);
   const calibration = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
-  const rejudged = calibration?.judge === judge.name ? calibration.rows : {};
+  const rejudged = calibration?.judge === primaryJudge.name ? calibration.rows : {};
   const regraded = new Set(Object.values(rejudged).map((r) => r.engineConfigName));
   const rowKey = (r) => [r.engineConfigName, r.category, r.group, r.name].join("|");
   return scoreResults(

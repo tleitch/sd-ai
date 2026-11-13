@@ -67,11 +67,12 @@ for (;;) {
   state.done[keyOf(entry)] = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
 
-  // A judge failure leaves the run marked NEEDS_REGRADE for the next pass; it does not
-  // hold up the models behind it.
+  // Grades every run with a row the primary judge has not graded (this run, and any left
+  // over from a judge outage or a judge change). A judge failure leaves rows for the next
+  // pass; it does not hold up the models behind it.
   const judged = ["discuss", "sfd"].some((b) => entry.boards?.split(",").includes(b));
-  if (judged && script("regrade", ["--all"]).status !== 0) {
-    console.error("Grading failed; the run stays marked NEEDS_REGRADE. Retry: node bench/regrade.js --all");
+  if (judged && script("regrade", ["--judged"]).status !== 0) {
+    console.error("Grading failed; rows stay ungraded. Retry: node bench/regrade.js --judged");
   }
   if (entry.removeAfter) script("intake", ["remove", "--profile", profilePath]);
 }
