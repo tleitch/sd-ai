@@ -1,4 +1,16 @@
 judge,board,engineConfig,rows,agree,publishedPass,judgePass
+"gemini-3.8-flash",discuss,seldon-claude-opus-5-5,45,43,41,41
+"gemini-3.8-flash",discuss,seldon-deepseek-v4-flash,45,45,32,32
+"gemini-3.8-flash",discuss,seldon-gemini-3.8-flash,45,45,36,36
+"gemini-3.8-flash",discuss,seldon-glm-5.3,45,45,27,27
+"gemini-3.8-flash",discuss,seldon-gpt-6.1-sol,45,45,35,35
+"gemini-3.8-flash",discuss,seldon-qwen3.6-27b,45,45,14,14
+"gemini-3.8-flash",sfd,quantitative-claude-opus-5-5,14,14,12,12
+"gemini-3.8-flash",sfd,quantitative-deepseek-v4-flash,14,13,5,4
+"gemini-3.8-flash",sfd,quantitative-gemini-3.8-flash,14,13,12,13
+"gemini-3.8-flash",sfd,quantitative-glm-5.3,14,13,9,8
+"gemini-3.8-flash",sfd,quantitative-gpt-6.1-sol,14,14,11,11
+"gemini-3.8-flash",sfd,quantitative-qwen3.6-27b,14,13,8,9
 "gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-claude-opus-5-5,45,40,41,42
 "gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-deepseek-v4-flash,45,41,32,36
 "gpt-oss-120b-Q8 (reasoning high, t0.1)",discuss,seldon-gemini-3.8-flash,45,40,36,39
