@@ -8,8 +8,9 @@
   "source": "lmstudio-community/Qwen3.5-397B-A17B-MLX-6bit",
   "sizeGB": 301,
   "structuredOutput": false,
-  "notes": "Re-run of the paper's pre-fix Qwen result. mlx_lm.server has no grammar-constrained JSON, so structuredOutput=false (prompt-level JSON fallback).",
+  "notes": "Re-run of the paper's pre-fix Qwen result. mlx_lm.server has no grammar-constrained JSON, so structuredOutput=false (prompt-level JSON fallback). Its chat template rejects a system message that is not first, so mergeSystemMessages=true.",
   "context": 262144,
   "maxTokens": 16000,
-  "timeoutMinutes": 60
+  "timeoutMinutes": 60,
+  "mergeSystemMessages": true
 }

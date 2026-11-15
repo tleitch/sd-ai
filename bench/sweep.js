@@ -95,6 +95,7 @@ export function buildExperiment(profile, board, tier) {
           ...(profile.maxTokens !== undefined && { max_tokens: profile.maxTokens }),
           ...(profile.timeoutMinutes !== undefined && { timeoutMinutes: profile.timeoutMinutes }),
           ...(profile.structuredOutput === false && { structuredOutput: false }),
+          ...(profile.mergeSystemMessages && { mergeSystemMessages: true }),
         },
         limits: LOCAL_LIMITS,
       };

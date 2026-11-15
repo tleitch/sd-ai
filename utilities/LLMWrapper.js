@@ -145,6 +145,7 @@ export class LLMWrapper {
   #maxTokens;
   #thinking;
   #jsonObjectMode = false;
+  #mergeSystemMessages = false;
   #localBaseURL;
   #openAIAPI = null;
   #geminiAPI = null;
@@ -243,6 +244,11 @@ export class LLMWrapper {
 
     if (parameters.jsonObjectMode === true)
       this.#jsonObjectMode = true;
+
+    // Some local chat templates (Qwen3.5) reject a system message anywhere but first;
+    // engines send several (the qualitative engine's problem statement is a second one).
+    if (parameters.mergeSystemMessages === true)
+      this.#mergeSystemMessages = true;
 
     this.#tokenReporter = new TokenUsageReporter(config.tokenReporterURL, parameters.clientId ?? null);
     this.#source = parameters.source ?? null;
@@ -744,6 +750,15 @@ export class LLMWrapper {
     return collapsedMessages;
   }
 
+  // One system message, first, holding every system message's content in order.
+  #mergeSystem(messages) {
+    const isSystem = (m) => m.role === 'system' || m.role === 'developer';
+    const system = messages.filter(isSystem);
+    if (system.length <= 1 && (system.length === 0 || isSystem(messages[0]))) return messages;
+    const content = system.map((m) => m.content).filter(Boolean).join('\n\n');
+    return [{ role: 'system', content }, ...messages.filter((m) => !isSystem(m))];
+  }
+
   // When a model lacks native structured output support, inject an explicit JSON
   // instruction into the system message so the model knows what to return.
   // This keeps all local-vs-remote awareness inside LLMWrapper.
@@ -772,6 +787,9 @@ export class LLMWrapper {
     // DEEPSEEK — so without this they'd bypass the collapse the local path gets.
     if (this.model.kind === ModelType.LLAMA || this.model.kind === ModelType.DEEPSEEK || this.model.kind === ModelType.OPEN_ROUTER) {
       normalizedMessages = this.#collapseUserMessages(messages);
+    }
+    if (this.#mergeSystemMessages && this.model.kind === ModelType.LLAMA) {
+      normalizedMessages = this.#mergeSystem(normalizedMessages);
     }
 
     // For models that don't support structured output, fall back to prompt-level
