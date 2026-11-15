@@ -73,5 +73,13 @@
     "tier": "quick",
     "boards": "cld,discuss,sfd",
     "removeAfter": true
+  },
+  {
+    "profile": "gpt-oss-120b-q8",
+    "tier": "quick",
+    "boards": "cld,discuss,sfd",
+    "run": "reasoning",
+    "removeAfter": false,
+    "note": "Re-run with reasoning settings (vendor t1 + paper t0.1, effort high, 32k cap); the greedy run looped to the token cap on SFD."
   }
 ]

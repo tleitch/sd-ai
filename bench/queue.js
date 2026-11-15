@@ -28,7 +28,9 @@ const queue = readQueue();
 fs.mkdirSync(archiveRoot, { recursive: true });
 const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : { done: {} };
 
-const keyOf = (e) => (e.task ? `${e.task}|${(e.args ?? []).join(" ")}` : `${e.profile}|${e.tier}|${e.boards}`);
+// `run` labels a deliberate re-run of a profile/tier/boards already done (e.g. new settings).
+const keyOf = (e) =>
+  e.task ? `${e.task}|${(e.args ?? []).join(" ")}` : `${e.profile}|${e.tier}|${e.boards}${e.run ? `|${e.run}` : ""}`;
 // Children run the `node` on PATH, not process.execPath: the queue lives for days, and a
 // Homebrew upgrade can delete the versioned Cellar binary (or its dylibs) underneath it.
 const script = (name, args) => spawnSync("node", [path.join(repoRoot, "bench", `${name}.js`), ...args], { stdio: "inherit" });
