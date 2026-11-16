@@ -72,7 +72,8 @@
     "profile": "qwen35-397b-mlx6",
     "tier": "quick",
     "boards": "cld,discuss,sfd",
-    "removeAfter": true
+    "removeAfter": true,
+    "note": "SFD cannot run on MLX: the quantitative engines require structured output, which mlx_lm.server lacks. Marked done after CLD and Discussion (2026-11-16)."
   },
   {
     "profile": "gpt-oss-120b-q8",
