@@ -1,0 +1,16 @@
+{
+  "alias": "Qwen3.5-397B-UD-Q6KXL",
+  "family": "Qwen 3.5 397B",
+  "modelId": "local:qwen35-397b-q6kxl",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/bench/qwen35-397b-q6kxl/UD-Q6_K_XL",
+  "quant": "UD-Q6_K_XL",
+  "source": "unsloth/Qwen3.5-397B-A17B-GGUF",
+  "sizeGB": 362,
+  "context": 262144,
+  "maxTokens": 16000,
+  "timeoutMinutes": 60,
+  "mergeSystemMessages": true,
+  "added": "2026-11-16",
+  "notes": "SFD for Qwen3.5-397B, which cannot run on MLX (the quantitative engines need structured output). Same settings as qwen35-397b-mlx6 so only the backend and quant differ."
+}
