@@ -82,5 +82,38 @@
     "run": "reasoning",
     "removeAfter": false,
     "note": "Re-run with reasoning settings (vendor t1 + paper t0.1, effort high, 32k cap); the greedy run looped to the token cap on SFD."
+  },
+  {
+    "profile": "muse-spark-open-q3kxl",
+    "tier": "quick",
+    "boards": "cld,discuss",
+    "variation": "t0.1-p0.95",
+    "seed": 7,
+    "repeat": "r2",
+    "removeAfter": false,
+    "optional": true,
+    "note": "Repeat run (seed 7, best setting only) for a second sample before the paper freeze."
+  },
+  {
+    "profile": "muse-spark-open-q3kxl",
+    "tier": "quick",
+    "boards": "sfd",
+    "variation": "t1-p1",
+    "seed": 7,
+    "repeat": "r2",
+    "removeAfter": false,
+    "optional": true,
+    "note": "Repeat run (seed 7, best setting only) for a second sample before the paper freeze."
+  },
+  {
+    "profile": "deepseek-v41-flash-1017-iq3xxs",
+    "tier": "quick",
+    "boards": "cld,discuss,sfd",
+    "variation": "t1-p1",
+    "seed": 7,
+    "repeat": "r2",
+    "removeAfter": false,
+    "optional": true,
+    "note": "Repeat run (seed 7, best setting only) for a second sample before the paper freeze."
   }
 ]

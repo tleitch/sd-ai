@@ -72,26 +72,33 @@ export function variationSuffix(v) {
   return parts.join("-");
 }
 
-export function buildExperiment(profile, board, tier) {
+// `variation` (a suffix such as "t1-p1") runs just that setting; `seed` replaces SEED, for
+// repeat runs that take a second sample (the config names then carry "-s<seed>").
+export function buildExperiment(profile, board, tier, { variation, seed = SEED } = {}) {
   const base = JSON.parse(fs.readFileSync(path.join(repoRoot, BOARDS[board].baseExperiment), "utf8"));
   const allVariations = profile.variations?.[tier] ?? TIERS[tier];
   const limit = profile.type === "reasoning" ? BOARDS[board].reasoningVariations : undefined;
-  const variations = limit
+  let variations = limit
     ? [...allVariations.filter((v) => v.vendor), ...allVariations.filter((v) => !v.vendor)].slice(0, limit)
     : allVariations;
+  if (variation) {
+    variations = allVariations.filter((v) => variationSuffix(v) === variation);
+    if (variations.length === 0) throw new Error(`${profile.alias} has no ${tier} variation ${variation}`);
+  }
+  const seedSuffix = seed === SEED ? "" : `-s${seed}`;
   const exclude = new Set(profile.excludeGroups?.[board] ?? []);
 
   const engineConfigs = {};
   for (const engine of BOARDS[board].engines[tier]) {
     for (const v of variations) {
-      engineConfigs[`${engine}-${profile.alias}-${variationSuffix(v)}`] = {
+      engineConfigs[`${engine}-${profile.alias}-${variationSuffix(v)}${seedSuffix}`] = {
         engine,
         additionalParameters: {
           underlyingModel: profile.modelId,
           temperature: v.temperature,
           top_p: v.top_p,
           ...(v.top_k !== undefined && { top_k: v.top_k }),
-          seed: SEED,
+          seed,
           ...(profile.maxTokens !== undefined && { max_tokens: profile.maxTokens }),
           ...(profile.timeoutMinutes !== undefined && { timeoutMinutes: profile.timeoutMinutes }),
           ...(profile.structuredOutput === false && { structuredOutput: false }),
@@ -146,7 +153,12 @@ async function main() {
     .option("board", { alias: "b", type: "string", default: "cld,discuss" })
     .option("tier", { alias: "t", choices: Object.keys(TIERS), default: "quick" })
     .option("serve", { type: "boolean", default: true, description: "start/stop the inference server" })
+    .option("variation", { type: "string", description: "run only this setting, e.g. t1-p1" })
+    .option("seed", { type: "number", default: SEED })
+    .option("run", { type: "string", description: "label for a repeat run; kept apart from the first run as tier <tier>-<run>" })
     .help().argv;
+  // A labelled run gets its own directory and its own tier in the history, e.g. quick-r2.
+  const tierLabel = argv.run ? `${argv.tier}-${argv.run}` : argv.tier;
 
   const profile = JSON.parse(fs.readFileSync(argv.profile, "utf8"));
   const boards = argv.board.split(",").map((b) => b.trim());
@@ -156,11 +168,11 @@ async function main() {
   let failed = false;
   try {
     for (const board of boards) {
-      const name = `${profile.alias}_${board}_${argv.tier}`;
+      const name = `${profile.alias}_${board}_${tierLabel}`;
       const runDir = path.join(archiveRoot, "runs", name);
       fs.mkdirSync(runDir, { recursive: true });
 
-      const { experiment, exclude } = buildExperiment(profile, board, argv.tier);
+      const { experiment, exclude } = buildExperiment(profile, board, argv.tier, { variation: argv.variation, seed: argv.seed });
       await applyGroupFilters(experiment, exclude, argv.tier);
       const experimentFile = path.join(runDir, `${name}.json`);
       fs.writeFileSync(experimentFile, JSON.stringify(experiment, null, 2));
@@ -174,7 +186,7 @@ async function main() {
         failed = true;
         break;
       }
-      summarizeRun(runDir, { profile, board, tier: argv.tier, minutes: (Date.now() - started) / 60000 });
+      summarizeRun(runDir, { profile, board, tier: tierLabel, minutes: (Date.now() - started) / 60000 });
     }
   } finally {
     if (argv.serve) await stopServer(server);
