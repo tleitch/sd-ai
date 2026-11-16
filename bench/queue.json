@@ -84,6 +84,13 @@
     "note": "Re-run with reasoning settings (vendor t1 + paper t0.1, effort high, 32k cap); the greedy run looped to the token cap on SFD."
   },
   {
+    "profile": "qwen35-397b-q6kxl",
+    "tier": "quick",
+    "boards": "sfd",
+    "removeAfter": false,
+    "note": "SFD only: the MLX build cannot run SFD. CLD and Discussion are from qwen35-397b-mlx6."
+  },
+  {
     "profile": "muse-spark-open-q3kxl",
     "tier": "quick",
     "boards": "cld,discuss",
@@ -115,5 +122,13 @@
     "removeAfter": false,
     "optional": true,
     "note": "Repeat run (seed 7, best setting only) for a second sample before the paper freeze."
+  },
+  {
+    "profile": "gpt-oss-120b-q8-effmed",
+    "tier": "quick",
+    "boards": "sfd",
+    "removeAfter": false,
+    "optional": true,
+    "note": "SFD at reasoning_effort medium; the high-effort run hit the 32k cap on about half its SFD tests."
   }
 ]

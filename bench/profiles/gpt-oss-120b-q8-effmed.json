@@ -1,0 +1,33 @@
+{
+  "alias": "gpt-oss-120b-Q8-effmed",
+  "family": "gpt-oss 120B",
+  "modelId": "local:gpt-oss-120b",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/gguf/gptoss120b-q8/Q8_0",
+  "quant": "Q8_0",
+  "source": "",
+  "sizeGB": 59,
+  "context": 131072,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "type": "reasoning",
+  "variations": {
+    "quick": [
+      {
+        "temperature": 0.1,
+        "top_p": 0.95
+      },
+      {
+        "temperature": 1,
+        "top_p": 1,
+        "vendor": true
+      }
+    ]
+  },
+  "serverArgs": [
+    "--chat-template-kwargs",
+    "{\"reasoning_effort\":\"medium\"}"
+  ],
+  "notes": "Same weights and sampling as gpt-oss-120b-q8, with reasoning_effort medium: tests whether high effort causes the SFD runs that hit the 32k token cap.",
+  "added": "2026-11-16"
+}
