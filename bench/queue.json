@@ -130,5 +130,23 @@
     "removeAfter": false,
     "optional": true,
     "note": "SFD at reasoning_effort medium; the high-effort run hit the 32k cap on about half its SFD tests."
+  },
+  {
+    "task": "edge-batching",
+    "args": [
+      "--profile",
+      "qwen35-397b-q6kxl"
+    ],
+    "optional": true,
+    "note": "Energy per token at 1-16 parallel streams (private-notes/edge-vs-datacentre-energy.md, section 7). Needs the powermetrics logger running."
+  },
+  {
+    "task": "edge-batching",
+    "args": [
+      "--profile",
+      "gpt-oss-120b-q8"
+    ],
+    "optional": true,
+    "note": "Energy per token at 1-16 parallel streams (private-notes/edge-vs-datacentre-energy.md, section 7). Needs the powermetrics logger running."
   }
 ]
