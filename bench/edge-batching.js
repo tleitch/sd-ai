@@ -11,6 +11,7 @@
 // model loaded is recorded first. Results go to $BENCH_ARCHIVE/edge-batching/<alias>.json.
 
 import fs from "fs";
+import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
 import yargs from "yargs";
@@ -30,6 +31,7 @@ const argv = yargs(hideBin(process.argv))
   .option("prompt-tokens", { type: "number", default: 2000, description: "approximate prompt length" })
   .option("gen-tokens", { type: "number", default: 1024, description: "tokens generated per request" })
   .option("slot-context", { type: "number", default: 4096 })
+  .option("power-wait-minutes", { type: "number", default: 30, description: "how long to wait for a live power log before giving up" })
   .help().argv;
 
 const profile = JSON.parse(fs.readFileSync(path.join(repoRoot, "bench/profiles", `${argv.profile}.json`), "utf8"));
@@ -72,20 +74,49 @@ async function energy(start, end) {
   return { samples: s.length, meanW, joules: meanW * (end - start) / 1000 };
 }
 
-async function complete(baseURL, id) {
-  const res = await fetch(`${baseURL}/completion`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      prompt: makePrompt(id),
-      n_predict: argv.genTokens,
-      ignore_eos: true,
-      temperature: 0.7,
-      cache_prompt: false,
-    }),
+// Plain http rather than fetch: undici's fetch gives up after 300 s without response headers,
+// and a non-streaming completion only sends headers when it finishes. At high slot counts a
+// slow model can take longer than that, and the cancelled requests ruin the level.
+function postJSON(url, body) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const data = JSON.stringify(body);
+    const req = http.request(
+      {
+        hostname: u.hostname,
+        port: u.port,
+        path: u.pathname,
+        method: "POST",
+        headers: { "content-type": "application/json", "content-length": Buffer.byteLength(data) },
+      },
+      (res) => {
+        let buf = "";
+        res.setEncoding("utf8");
+        res.on("data", (c) => (buf += c));
+        res.on("error", reject);
+        res.on("end", () => {
+          if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`HTTP ${res.statusCode}: ${buf.slice(0, 200)}`));
+          try {
+            resolve(JSON.parse(buf));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+    );
+    req.on("error", reject);
+    req.end(data);
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const j = await res.json();
+}
+
+async function complete(baseURL, id) {
+  const j = await postJSON(`${baseURL}/completion`, {
+    prompt: makePrompt(id),
+    n_predict: argv.genTokens,
+    ignore_eos: true,
+    temperature: 0.7,
+    cache_prompt: false,
+  });
   return { prompt: j.timings?.prompt_n ?? 0, gen: j.timings?.predicted_n ?? 0, genMs: j.timings?.predicted_ms ?? 0 };
 }
 
@@ -146,7 +177,18 @@ async function runLevel(n) {
   return result;
 }
 
-if (powerSamples().length === 0) console.warn(`No samples in ${powerLog}; energy will be missing (start powermetrics).`);
+// Energy is the point of the experiment, so refuse to run without a live power log
+// (the first run lost all its energy figures to a stopped logger).
+const powerFresh = () => (powerSamples().at(-1)?.t ?? 0) > Date.now() - 120000;
+const waitUntil = Date.now() + argv.powerWaitMinutes * 60000;
+while (!powerFresh()) {
+  if (Date.now() > waitUntil) {
+    console.error(`No power sample in ${powerLog} in the last 2 minutes; start powermetrics and re-run.`);
+    process.exit(2);
+  }
+  console.log(`Waiting for a live power log (${powerLog})...`);
+  await sleep(30000);
+}
 const outDir = path.join(archiveRoot, "edge-batching");
 fs.mkdirSync(outDir, { recursive: true });
 const outFile = path.join(outDir, `${profile.alias}.json`);
