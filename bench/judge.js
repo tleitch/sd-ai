@@ -3,11 +3,12 @@
 // bench/judge.json lists the judges. The primary is upstream's own judge
 // (config.evalModel, Gemini 3.8 Flash), so local rows are graded exactly as the published
 // cloud rows are. The local gpt-oss-120b judge is kept as a second judge: it re-grades
-// with BENCH_JUDGE=gpt-oss-120b-q8 and records its verdicts beside the primary's
+// with BENCH_JUDGE=gpt-oss-120b-q8 and records its verdicts beside the primary's; Claude
+// Opus 5.5 (BENCH_JUDGE=claude-opus-5-5) is a third judge, recorded the same way
 // (bench/regrade.js), and in its own calibration file (bench/calibrate-judge.js).
 //
-// A cloud judge needs GEMINI_API_KEY (or GOOGLE_API_KEY), read from the environment or
-// from $BENCH_ARCHIVE/judge.env. A local judge runs on its own port, never on the server
+// A cloud judge needs its provider's key (GEMINI_API_KEY or GOOGLE_API_KEY for Gemini,
+// ANTHROPIC_API_KEY for Claude), read from the environment or from $BENCH_ARCHIVE/judge.env. A local judge runs on its own port, never on the server
 // of the model under test, and only between runs.
 
 import fs from "fs";
@@ -64,8 +65,10 @@ export async function startJudge() {
   Object.assign(process.env, judgeEnv);
   if (!isLocal) {
     delete process.env.SDAI_EVAL_BASE_URL;
-    if (!process.env.GEMINI_API_KEY && !process.env.GOOGLE_API_KEY) {
-      throw new Error(`Judge ${judge.name} needs GEMINI_API_KEY; put it in ${envFile}`);
+    const claude = judge.model.toLowerCase().includes("claude");
+    const hasKey = claude ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    if (!hasKey) {
+      throw new Error(`Judge ${judge.name} needs ${claude ? "ANTHROPIC_API_KEY" : "GEMINI_API_KEY"}; put it in ${envFile}`);
     }
     return { external: true };
   }
