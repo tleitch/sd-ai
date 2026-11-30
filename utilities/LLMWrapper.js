@@ -277,6 +277,10 @@ export class LLMWrapper {
 
             this.#anthropicAPI = new Anthropic({
                 apiKey: this.#anthropicKey,
+                // An organization-scoped Console key must name the workspace on every request.
+                ...(process.env.ANTHROPIC_WORKSPACE_ID && {
+                    defaultHeaders: { 'anthropic-workspace-id': process.env.ANTHROPIC_WORKSPACE_ID },
+                }),
             });
             break;
         case ModelType.OPEN_ROUTER:
@@ -1137,7 +1141,7 @@ export class LLMWrapper {
     if (zodSchema) {
       outputConfig.format = {
         type: "json_schema",
-        schema: LLMWrapper.#makeSchemaStrict(zodSchema.toJSONSchema())
+        schema: LLMWrapper.#dropNumericBounds(LLMWrapper.#makeSchemaStrict(zodSchema.toJSONSchema()))
       };
     }
     if (reasoningEffort) {
@@ -1311,6 +1315,27 @@ export class LLMWrapper {
   //     converting it.
   // Gemini accepts optional fields, so its path sends the schema as-is. Mutates and
   // returns the (freshly generated, unshared) schema.
+  // Claude's structured outputs reject numeric bounds (minimum, maximum, exclusiveMinimum,
+  // multipleOf ...), which zod emits for e.g. z.number().int().positive(). Move them into the
+  // description, as Anthropic's SDK does, so the model still sees the constraint; callers
+  // that care still validate the parsed value with the zod schema.
+  static #dropNumericBounds(schema) {
+    const BOUNDS = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'];
+    const walk = (node) => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'integer' || node.type === 'number') {
+        const found = BOUNDS.filter((k) => k in node && Math.abs(node[k]) < Number.MAX_SAFE_INTEGER);
+        const note = found.map((k) => `${k}: ${node[k]}`).join(', ');
+        BOUNDS.forEach((k) => delete node[k]);
+        if (note) node.description = node.description ? `${node.description} (${note})` : `(${note})`;
+      }
+      Object.values(node).forEach(walk);
+    };
+    walk(schema);
+    return schema;
+  }
+
   static #makeSchemaStrict(schema) {
     const makeNullable = (node) => {
       if (node && typeof node === 'object'
