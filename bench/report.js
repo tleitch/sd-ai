@@ -95,6 +95,7 @@ export function summarizeRun(runDir, { profile, board, tier, minutes }) {
     `# ${profile.alias} — ${board} (${tier})`,
     "",
     `${date} · ${profile.backend} · ${profile.quant ?? ""} · ctx ${profile.context} · ${Math.round(minutes)} min · ${results.length} tests` +
+      (profile.parallel > 1 ? ` · parallel ${profile.parallel}` : "") +
       (JUDGED_BOARDS.includes(board) ? ` · judge ${judge.name}` : ""),
     "",
     markdownTable(byConfig),

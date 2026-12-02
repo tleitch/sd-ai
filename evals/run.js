@@ -205,6 +205,7 @@ if (isContinuing) {
   console.log(`  will attempt to use ${previousResults.length} previously saved test results`);
 }
 console.log("Sequential: " + (experiment.sequential || "false"));
+if (experiment.concurrency) console.log("Concurrency: " + experiment.concurrency);
 console.log("Verbose: " + experiment.verbose);
 console.log(`On error: retry up to ${MAX_GENERATION_RETRIES}x, then score the test as a failure (refusals, invalid model output) or stop the config and keep progress for resume (anything else)`);
 console.log();
@@ -317,6 +318,26 @@ function addSpend(total, accounting) {
   return total;
 }
 
+// `experiment.concurrency` (a positive integer) runs at most that many tests at once, in place of
+// `sequential` (one at a time) or the default (every test at once, paced only by the rate limits).
+const concurrency = Number.isInteger(experiment.concurrency) && experiment.concurrency > 0
+  ? experiment.concurrency
+  : null;
+
+/** Run fn over items with at most `limit` calls in flight; results keep the items' order. */
+async function runPool(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 const runEngineTests = async ([engineConfigName, engineTests]) => {
   const tokenLimitConfig = {
     tokensPerInterval: engineTests[0].engineConfig.limits.tokensPerMinute,
@@ -341,7 +362,18 @@ const runEngineTests = async ([engineConfigName, engineTests]) => {
     console.log(chalk.blue(`Running tests for: ${engineConfigName}`));
 
   let testRuns = [];
-  if (experiment.sequential) {
+  if (concurrency) {
+    testRuns = await runPool(engineTests, concurrency, (test) =>
+      runSingleTest(
+        test,
+        requestLimiter,
+        tokenLimiter,
+        inProgress,
+        earlyResults,
+        engineBar
+      )
+    );
+  } else if (experiment.sequential) {
     testRuns = await engineTests.reduce(async (promise, test) => {
       const acc = await promise;
       const result = await runSingleTest(
@@ -732,7 +764,9 @@ const runSingleTest = async (
   return testWithResult;
 };
 
-const output = experiment.sequential
+// With a concurrency cap the engine configs run one after another, so the cap bounds the
+// requests in flight across the whole experiment (a local server has a fixed number of slots).
+const output = experiment.sequential || concurrency
   ? await Object.entries(tests).reduce(async (promise, engineEntry) => {
       const acc = await promise;
       const result = await runEngineTests(engineEntry);

@@ -77,6 +77,20 @@ async function add(argv) {
     ...(argv.backend === "mlx" && { structuredOutput: false }),
     added: new Date().toISOString().slice(0, 10),
   };
+  // `--like <profile>` copies the run settings of another build of the same model (reasoning
+  // type, sampling variations, context, token budget, timeout, parallel slots, chat template
+  // args), so an MLX build is run exactly as its GGUF twin.
+  if (argv.like) {
+    const twin = JSON.parse(fs.readFileSync(path.join(repoRoot, "bench/profiles", `${argv.like}.json`), "utf8"));
+    for (const k of ["family", "type", "variations", "context", "maxTokens", "timeoutMinutes", "parallel", "excludeGroups"]) {
+      if (twin[k] !== undefined) profile[k] = twin[k];
+    }
+    if (twin.serverArgs) {
+      const flag = argv.backend === "mlx" ? "--chat-template-args" : "--chat-template-kwargs";
+      profile.serverArgs = twin.serverArgs.map((a) => (/^--chat-template-(kwargs|args)$/.test(a) ? flag : a));
+    }
+    profile.notes = `Run settings copied from ${argv.like}.json.`;
+  }
   const profilePath = path.join(repoRoot, "bench/profiles", `${argv.name}.json`);
   fs.writeFileSync(profilePath, JSON.stringify(profile, null, 2) + "\n");
   console.log(`Wrote ${path.relative(repoRoot, profilePath)}`);
@@ -111,6 +125,7 @@ const argv = yargs(hideBin(process.argv))
       .option("family", { type: "string" })
       .option("backend", { choices: ["llamacpp", "mlx", "lmstudio"], demandOption: true })
       .option("quant", { type: "string", demandOption: true })
+      .option("like", { type: "string", description: "copy run settings from this profile, e.g. muse-spark-open-q3kxl" })
   )
   .command("remove", "delete a profile's weights", (y) => y.option("profile", { type: "string", demandOption: true }))
   .demandCommand(1)

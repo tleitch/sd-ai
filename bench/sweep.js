@@ -156,6 +156,7 @@ async function main() {
     .option("variation", { type: "string", description: "run only this setting, e.g. t1-p1" })
     .option("seed", { type: "number", default: SEED })
     .option("run", { type: "string", description: "label for a repeat run; kept apart from the first run as tier <tier>-<run>" })
+    .option("parallel", { type: "number", description: "tests in flight at once (server slots); default the profile's `parallel`, else 1" })
     .help().argv;
   // A labelled run gets its own directory and its own tier in the history, e.g. quick-r2.
   const tierLabel = argv.run ? `${argv.tier}-${argv.run}` : argv.tier;
@@ -164,7 +165,14 @@ async function main() {
   const boards = argv.board.split(",").map((b) => b.trim());
   for (const b of boards) if (!BOARDS[b]) throw new Error(`Unknown board ${b}`);
 
-  const server = argv.serve ? await startServer(profile) : { baseURL: profile.baseURL ?? "http://127.0.0.1:1234" };
+  // Parallel runs are opt-in per profile (`"parallel": N`), set only for the models we rerun most.
+  // Batched decoding does not reproduce a serial run's tokens exactly, so the run records it.
+  const parallel = argv.parallel ?? profile.parallel ?? 1;
+  if (!Number.isInteger(parallel) || parallel < 1) throw new Error(`--parallel must be a positive integer, got ${parallel}`);
+  const runProfile = { ...profile, parallel };
+  if (parallel > 1 && !["llamacpp", "mlx"].includes(profile.backend)) throw new Error(`--parallel needs the llamacpp or mlx backend; ${profile.alias} uses ${profile.backend}`);
+
+  const server = argv.serve ? await startServer(runProfile) : { baseURL: profile.baseURL ?? "http://127.0.0.1:1234" };
   let failed = false;
   try {
     for (const board of boards) {
@@ -174,9 +182,13 @@ async function main() {
 
       const { experiment, exclude } = buildExperiment(profile, board, argv.tier, { variation: argv.variation, seed: argv.seed });
       await applyGroupFilters(experiment, exclude, argv.tier);
+      if (parallel > 1) {
+        experiment.sequential = false;
+        experiment.concurrency = parallel;
+      }
       const experimentFile = path.join(runDir, `${name}.json`);
       fs.writeFileSync(experimentFile, JSON.stringify(experiment, null, 2));
-      fs.writeFileSync(path.join(runDir, "profile.json"), JSON.stringify(profile, null, 2));
+      fs.writeFileSync(path.join(runDir, "profile.json"), JSON.stringify(runProfile, null, 2));
 
       console.log(`\n=== ${name} — ${Object.keys(experiment.engineConfigs).length} engine configs → ${runDir}\n`);
       const started = Date.now();
@@ -186,7 +198,7 @@ async function main() {
         failed = true;
         break;
       }
-      summarizeRun(runDir, { profile, board, tier: tierLabel, minutes: (Date.now() - started) / 60000 });
+      summarizeRun(runDir, { profile: runProfile, board, tier: tierLabel, minutes: (Date.now() - started) / 60000 });
     }
   } finally {
     if (argv.serve) await stopServer(server);

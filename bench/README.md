@@ -88,7 +88,7 @@ Re-running a stopped or crashed sweep resumes from its `_in_progress.jsonl`.
 
 ## Method
 
-Fixed across runs: KV cache unquantised, seed 4242, sequential requests. Context is each
+Fixed across runs: KV cache unquantised, seed 4242, sequential requests (except the parallel profiles below). Context is each
 model's native maximum, capped at 256k. A model that spends its whole `maxTokens` budget
 without finishing (usually reasoning that never reaches an answer) fails that test, with
 no retries: the seed is fixed, so a retry repeats it. (The paper used 64k; the `covidDelayErrors`
@@ -113,6 +113,22 @@ DeepSeek V4.1 looped to the token cap on most failures, which measures looping, 
 
 A profile can override its variations (`"variations": {"quick": [...]}`) and exclude
 test groups (`"excludeGroups": {"discuss": ["covidDelayErrors"]}`).
+
+### Parallel runs (top models only)
+
+Requests are sequential by default. Almost all of a run's time is single-stream decoding,
+which leaves most of the machine idle. A profile with `"parallel": N` (llama.cpp backend
+only) runs N tests at once instead: `sweep.js` starts llama-server with
+`-np N --kv-unified-per-slot <context>`, so each slot keeps the model's full window, and
+`evals/run.js` keeps at most N tests in flight (`experiment.concurrency`), one engine
+config after another. `--parallel N` on the command line overrides the profile, and
+`--parallel 1` forces a serial run.
+
+Only the top models we rerun most are set to parallel 4: Muse Spark Open, DeepSeek V4.1
+Flash and gpt-oss-120b (high). Batched decoding does not reproduce a serial run's tokens
+exactly, so a parallel run is a new sample, not a repeat. It records `parallel` in the
+run's `profile.json` and in the summary header. Keep the serial runs as the paper's
+reference.
 
 Model ids are prefixed `local:` so they always route to the local server, whatever the
 name (`deepseek-*` and `gpt-*` otherwise route to cloud APIs). `temperature` is passed

@@ -66,7 +66,11 @@ export async function startServer(profile, { logDir = os.tmpdir(), port = PORT }
     args = [
       "-m", firstShard(profile.weights),
       "--alias", profile.modelId.replace(/^local:/, ""),
-      "-c", String(profile.context),
+      // Serial runs keep the original command. A parallel run gets one slot per test in flight,
+      // each with the profile's full context window, so no test has less room than it would alone.
+      ...(profile.parallel > 1
+        ? ["-np", String(profile.parallel), "--kv-unified-per-slot", String(profile.context)]
+        : ["-c", String(profile.context)]),
       "-ngl", "999",
       "--jinja",
       "--seed", "4242",
@@ -76,7 +80,12 @@ export async function startServer(profile, { logDir = os.tmpdir(), port = PORT }
     ];
   } else if (profile.backend === "mlx") {
     cmd = MLX_SERVER;
-    args = ["--model", profile.weights, "--host", "127.0.0.1", "--port", String(port), ...(profile.serverArgs ?? [])];
+    // mlx_lm.server batches decoding across requests; prompts are prefilled one at a time so
+    // several long prompts never sit in memory together.
+    const parallelArgs = profile.parallel > 1
+      ? ["--decode-concurrency", String(profile.parallel), "--prompt-concurrency", "1"]
+      : [];
+    args = ["--model", profile.weights, "--host", "127.0.0.1", "--port", String(port), ...parallelArgs, ...(profile.serverArgs ?? [])];
   } else {
     throw new Error(`unknown backend ${profile.backend}`);
   }
