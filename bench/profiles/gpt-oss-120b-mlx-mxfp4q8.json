@@ -10,7 +10,6 @@
   "context": 131072,
   "maxTokens": 32000,
   "timeoutMinutes": 90,
-  "structuredOutput": false,
   "added": "2026-12-02",
   "type": "reasoning",
   "variations": {
@@ -31,5 +30,5 @@
     "--chat-template-args",
     "{\"reasoning_effort\":\"high\"}"
   ],
-  "notes": "Run settings copied from gpt-oss-120b-q8.json."
+  "notes": "Run settings copied from gpt-oss-120b-q8.json. Served by bench/mlx_json_server.py: JSON-schema output for SFD, and the gpt-oss final channel as the answer."
 }

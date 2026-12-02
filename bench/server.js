@@ -11,11 +11,13 @@ import { spawn, execFileSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { fileURLToPath } from "url";
 
 const PORT = Number(process.env.BENCH_PORT ?? 8089);
 const LMSTUDIO_URL = process.env.LMSTUDIO_URL ?? "http://127.0.0.1:1234";
 const LMS = process.env.LMS_BIN ?? path.join(os.homedir(), ".lmstudio/bin/lms");
 const MLX_SERVER = process.env.MLX_LM_SERVER ?? path.join(os.homedir(), "venvs/mlx/bin/mlx_lm.server");
+const MLX_JSON_SERVER = path.join(path.dirname(fileURLToPath(import.meta.url)), "mlx_json_server.py");
 // Loading several hundred GB from an external drive can take a long time.
 const READY_TIMEOUT_MS = 45 * 60 * 1000;
 
@@ -79,13 +81,21 @@ export async function startServer(profile, { logDir = os.tmpdir(), port = PORT }
       ...(profile.serverArgs ?? []),
     ];
   } else if (profile.backend === "mlx") {
-    cmd = MLX_SERVER;
     // mlx_lm.server batches decoding across requests; prompts are prefilled one at a time so
     // several long prompts never sit in memory together.
+    // mlx_lm.server batches only requests without a seed, so a parallel run drops it.
     const parallelArgs = profile.parallel > 1
-      ? ["--decode-concurrency", String(profile.parallel), "--prompt-concurrency", "1"]
+      ? ["--decode-concurrency", String(profile.parallel), "--prompt-concurrency", "1", "--batch-ignore-seed"]
       : [];
-    args = ["--model", profile.weights, "--host", "127.0.0.1", "--port", String(port), ...parallelArgs, ...(profile.serverArgs ?? [])];
+    // bench/mlx_json_server.py is mlx_lm.server plus JSON-schema output (needed for SFD) and
+    // gpt-oss channel parsing; it runs in the same venv as mlx_lm.server.
+    cmd = path.join(path.dirname(MLX_SERVER), "python");
+    args = [
+      MLX_JSON_SERVER, "--model", profile.weights, "--host", "127.0.0.1", "--port", String(port),
+      ...parallelArgs,
+      ...(profile.jsonAfter ? ["--json-after", profile.jsonAfter] : []),
+      ...(profile.serverArgs ?? []),
+    ];
   } else {
     throw new Error(`unknown backend ${profile.backend}`);
   }

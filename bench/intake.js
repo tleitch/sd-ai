@@ -74,7 +74,6 @@ async function add(argv) {
     context: 131072,
     maxTokens: 16000,
     timeoutMinutes: 60,
-    ...(argv.backend === "mlx" && { structuredOutput: false }),
     added: new Date().toISOString().slice(0, 10),
   };
   // `--like <profile>` copies the run settings of another build of the same model (reasoning

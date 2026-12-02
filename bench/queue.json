@@ -176,28 +176,28 @@
   {
     "profile": "gpt-oss-120b-mlx-mxfp4q8",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "repeat": "p4",
     "removeAfter": false,
     "optional": true,
-    "note": "MLX build, parallel 4 (--decode-concurrency). CLD and Discussion only: SFD needs structured output, which mlx_lm.server lacks."
+    "note": "MLX build, parallel 4. Served by bench/mlx_json_server.py, which adds JSON-schema output, so SFD runs on MLX too."
   },
   {
     "profile": "deepseek-v41-flash-1017-mlx-oq3e",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "repeat": "p4",
     "removeAfter": false,
     "optional": true,
-    "note": "MLX build, parallel 4 (--decode-concurrency). CLD and Discussion only: SFD needs structured output, which mlx_lm.server lacks."
+    "note": "MLX build, parallel 4. Served by bench/mlx_json_server.py, which adds JSON-schema output, so SFD runs on MLX too."
   },
   {
     "profile": "muse-spark-open-mlx-oq3e",
     "tier": "quick",
-    "boards": "cld,discuss",
+    "boards": "cld,discuss,sfd",
     "repeat": "p4",
     "removeAfter": false,
     "optional": true,
-    "note": "MLX build, parallel 4 (--decode-concurrency). CLD and Discussion only: SFD needs structured output, which mlx_lm.server lacks."
+    "note": "MLX build, parallel 4. Served by bench/mlx_json_server.py, which adds JSON-schema output, so SFD runs on MLX too."
   }
 ]

@@ -117,9 +117,10 @@ test groups (`"excludeGroups": {"discuss": ["covidDelayErrors"]}`).
 ### Parallel runs (top models only)
 
 Requests are sequential by default. Almost all of a run's time is single-stream decoding,
-which leaves most of the machine idle. A profile with `"parallel": N` (llama.cpp backend
-only) runs N tests at once instead: `sweep.js` starts llama-server with
-`-np N --kv-unified-per-slot <context>`, so each slot keeps the model's full window, and
+which leaves most of the machine idle. A profile with `"parallel": N` (llama.cpp or MLX backend)
+runs N tests at once instead. `sweep.js` starts llama-server with
+`-np N --kv-unified-per-slot <context>`, so each slot keeps the model's full window, or
+mlx_lm.server with `--decode-concurrency N --prompt-concurrency 1`, and
 `evals/run.js` keeps at most N tests in flight (`experiment.concurrency`), one engine
 config after another. `--parallel N` on the command line overrides the profile, and
 `--parallel 1` forces a serial run.
@@ -146,9 +147,26 @@ drive) anchors comparisons from here on.
 |---|---|---|
 | `llamacpp` | `llama-server` (Homebrew) | grammar-constrained JSON from `response_format`; preferred for GGUF |
 | `lmstudio` | LM Studio via `lms` | for MLX models LM Studio indexes; turn **Structured Output ON** for the model |
-| `mlx` | `mlx_lm.server` from `~/venvs/mlx` | no grammar enforcement — profiles set `structuredOutput: false` (prompt-level JSON) |
+| `mlx` | `bench/mlx_json_server.py` (`mlx_lm.server` plus JSON-schema output) in `~/venvs/mlx` | grammar-constrained JSON from `response_format`, so SFD runs on MLX; needs `uv pip install --python ~/venvs/mlx/bin/python llguidance` |
 
 Server logs: `$TMPDIR/bench-server-<alias>.log`.
+
+`mlx_json_server.py` adds three things to `mlx_lm.server` and leaves the rest alone:
+
+- **JSON-schema output.** sd-ai's SFD (quantitative) engine refuses a model without
+  structured output. The wrapper turns a request's `response_format` JSON schema into an
+  llguidance grammar applied as a logits processor, as llama.cpp does. The grammar waits
+  for the answer: the end-of-thinking marker (`</think>` for DeepSeek), the answer header
+  mlx_lm's response format defines (Muse Spark: `to=user<|message|>`), gpt-oss's final
+  channel, or `"jsonAfter"` in the profile. It caps whitespace between JSON tokens at 20
+  characters.
+- **gpt-oss channels.** mlx_lm does not parse gpt-oss's analysis and final channels, so the
+  wrapper returns the final channel as the answer and the analysis channel as `reasoning`.
+- **`--batch-ignore-seed`** (passed for parallel profiles). mlx_lm.server batches only
+  requests without a seed.
+
+MLX profiles written before 2 December 2026 set `structuredOutput: false`; remove it to use
+the grammar.
 
 ## Disk
 

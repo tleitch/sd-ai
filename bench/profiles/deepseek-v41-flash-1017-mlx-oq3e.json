@@ -1,0 +1,34 @@
+{
+  "alias": "DeepSeek-V4.1-Flash-1017-MLX-oQ3e",
+  "family": "DeepSeek V4.1 Flash 1017",
+  "modelId": "local:default_model",
+  "backend": "mlx",
+  "weights": "/Volumes/AI_Model_Drive/bench/deepseek-v41-flash-1017-mlx-oq3e",
+  "quant": "oQ3e-mtp",
+  "source": "mlx-community/DeepSeek-V4.1-Flash-1017-oQ3e-mtp",
+  "sizeGB": 381,
+  "context": 196608,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "added": "2026-12-02",
+  "type": "reasoning",
+  "variations": {
+    "quick": [
+      {
+        "temperature": 0.1,
+        "top_p": 0.95
+      },
+      {
+        "temperature": 1,
+        "top_p": 1,
+        "vendor": true
+      }
+    ]
+  },
+  "parallel": 4,
+  "serverArgs": [
+    "--chat-template-args",
+    "{\"reasoning_effort\":75}"
+  ],
+  "notes": "Run settings copied from deepseek-v41-flash-1017-iq3xxs.json. Served by bench/mlx_json_server.py (JSON-schema output), so SFD runs on MLX."
+}
