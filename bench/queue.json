@@ -148,5 +148,56 @@
     ],
     "optional": true,
     "note": "Energy per token at 1-16 parallel streams (private-notes/edge-vs-datacentre-energy.md, section 7). Needs the powermetrics logger running."
+  },
+  {
+    "profile": "deepseek-v41-flash-1017-iq3xxs",
+    "tier": "quick",
+    "boards": "cld,discuss,sfd",
+    "repeat": "p4",
+    "removeAfter": false,
+    "note": "Parallel rerun (4 slots), 2 Dec 2026: a new sample, not a repeat of the serial run."
+  },
+  {
+    "profile": "gpt-oss-120b-q8",
+    "tier": "quick",
+    "boards": "cld,discuss,sfd",
+    "repeat": "p4",
+    "removeAfter": false,
+    "note": "Parallel rerun (4 slots), 2 Dec 2026: a new sample, not a repeat of the serial run."
+  },
+  {
+    "profile": "muse-spark-open-q3kxl",
+    "tier": "quick",
+    "boards": "cld,discuss,sfd",
+    "repeat": "p4",
+    "removeAfter": false,
+    "note": "Parallel rerun (4 slots), 2 Dec 2026: a new sample, not a repeat of the serial run."
+  },
+  {
+    "profile": "gpt-oss-120b-mlx-mxfp4q8",
+    "tier": "quick",
+    "boards": "cld,discuss",
+    "repeat": "p4",
+    "removeAfter": false,
+    "optional": true,
+    "note": "MLX build, parallel 4 (--decode-concurrency). CLD and Discussion only: SFD needs structured output, which mlx_lm.server lacks."
+  },
+  {
+    "profile": "deepseek-v41-flash-1017-mlx-oq3e",
+    "tier": "quick",
+    "boards": "cld,discuss",
+    "repeat": "p4",
+    "removeAfter": false,
+    "optional": true,
+    "note": "MLX build, parallel 4 (--decode-concurrency). CLD and Discussion only: SFD needs structured output, which mlx_lm.server lacks."
+  },
+  {
+    "profile": "muse-spark-open-mlx-oq3e",
+    "tier": "quick",
+    "boards": "cld,discuss",
+    "repeat": "p4",
+    "removeAfter": false,
+    "optional": true,
+    "note": "MLX build, parallel 4 (--decode-concurrency). CLD and Discussion only: SFD needs structured output, which mlx_lm.server lacks."
   }
 ]

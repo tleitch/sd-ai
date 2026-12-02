@@ -1,0 +1,36 @@
+{
+  "alias": "DeepSeek-V4-Flash-Q8KXL-OR",
+  "family": "DeepSeek V4 Flash",
+  "modelId": "local:deepseek-v4-flash",
+  "backend": "llamacpp",
+  "weights": "/Volumes/AI_Model_Drive/gguf/v4flash-q8/UD-Q8_K_XL",
+  "quant": "UD-Q8_K_XL",
+  "source": "unsloth/DeepSeek-V4-Flash-GGUF",
+  "sizeGB": 151,
+  "reference": false,
+  "notes": "Same weights as deepseek-v4-flash-q8kxl.json, run at OpenRouter's defaults for deepseek/deepseek-v4-flash (checked 1 Dec 2026): reasoning on at default effort 'high' (OpenRouter model metadata), and no sampling defaults set by OpenRouter, so the provider default temperature 1.0 / top_p 1.0 (DeepSeek generation_config). Tests whether the local-vs-hosted gap is settings.",
+  "context": 262144,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "type": "reasoning",
+  "serverArgs": [
+    "--chat-template-kwargs",
+    "{\"thinking\": true, \"reasoning_effort\": \"high\"}"
+  ],
+  "variations": {
+    "quick": [
+      {
+        "temperature": 1.0,
+        "top_p": 1.0,
+        "vendor": true
+      }
+    ],
+    "smoke": [
+      {
+        "temperature": 1.0,
+        "top_p": 1.0,
+        "vendor": true
+      }
+    ]
+  }
+}

@@ -28,5 +28,6 @@
     "--chat-template-kwargs",
     "{\"reasoning_effort\":\"high\"}"
   ],
-  "notes": "Reasoning settings (2026-11-15): the greedy quick run (t0, 16k cap) hit the token cap on 70 of 148 SFD failures; archived under runs/_superseded. Context stays at the trained 131072."
+  "notes": "Reasoning settings (2026-11-15): the greedy quick run (t0, 16k cap) hit the token cap on 70 of 148 SFD failures; archived under runs/_superseded. Context stays at the trained 131072.",
+  "parallel": 4
 }

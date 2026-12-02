@@ -1,0 +1,35 @@
+{
+  "alias": "gpt-oss-120b-MLX-MXFP4-Q8",
+  "family": "gpt-oss 120B",
+  "modelId": "local:default_model",
+  "backend": "mlx",
+  "weights": "/Volumes/AI_Model_Drive/bench/gpt-oss-120b-mlx-mxfp4q8",
+  "quant": "MXFP4-Q8",
+  "source": "mlx-community/gpt-oss-120b-MXFP4-Q8",
+  "sizeGB": 63,
+  "context": 131072,
+  "maxTokens": 32000,
+  "timeoutMinutes": 90,
+  "structuredOutput": false,
+  "added": "2026-12-02",
+  "type": "reasoning",
+  "variations": {
+    "quick": [
+      {
+        "temperature": 0.1,
+        "top_p": 0.95
+      },
+      {
+        "temperature": 1,
+        "top_p": 1,
+        "vendor": true
+      }
+    ]
+  },
+  "parallel": 4,
+  "serverArgs": [
+    "--chat-template-args",
+    "{\"reasoning_effort\":\"high\"}"
+  ],
+  "notes": "Run settings copied from gpt-oss-120b-q8.json."
+}

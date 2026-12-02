@@ -28,5 +28,6 @@
   "serverArgs": [
     "--chat-template-kwargs",
     "{\"reasoning_effort\":75}"
-  ]
+  ],
+  "parallel": 4
 }

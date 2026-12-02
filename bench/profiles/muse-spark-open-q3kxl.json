@@ -31,5 +31,6 @@
   ],
   "blocked": "Re-testing on llama.cpp b12282, which includes the fix for ggml-org/llama.cpp#31950 (PR 32017).",
   "blockedIssue": "https://github.com/ggml-org/llama.cpp/issues/31950",
-  "serverBin": "/Volumes/Data/llama.cpp-builds/b12282/llama-b12282/llama-server"
+  "serverBin": "/Volumes/Data/llama.cpp-builds/b12282/llama-b12282/llama-server",
+  "parallel": 4
 }
