@@ -1,261 +1,195 @@
 #!/usr/bin/env node
 /**
- * Generates docs/data/leaderboard.json from full benchmark results + model profiles.
- * Run from repo root: node docs/generate.js
+ * Generates docs/data/leaderboard.json: local models run on a Mac Studio M3 Ultra beside
+ * the cloud models on UB-IAD/sd-ai's published leaderboard, on the CLD, Discussion and
+ * SFD boards.
+ *
+ *   node docs/generate.js --history <bench/history.csv> --runs <archive>/runs \
+ *        --published <dir with leaderboard_{cld,discussion,sfd}_full_results.json.gz>
+ *
+ * Scoring follows the paper: a score is the pass rate per category, and "overall" is the
+ * unweighted mean of the category rates. Each local model shows the best setting of its
+ * first run; each cloud model its published config. Cloud rows are the published
+ * leaderboard's current generation (v2) of the plain engines: qualitative (CLD), seldon
+ * (Discussion) and quantitative (SFD). Local Discussion and SFD answers were graded by
+ * Gemini 3.8 Flash, the judge upstream uses.
  */
 
-import { readFileSync, writeFileSync, readdirSync } from 'fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { gunzipSync } from 'zlib';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(__dirname, '..');
 
-// ── Load model profiles ──────────────────────────────────────────────────────
-const profileDir = join(ROOT, 'evals/model-profiles');
-const profiles = {};
-for (const f of readdirSync(profileDir)) {
-    if (!f.endsWith('.json')) continue;
-    const p = JSON.parse(readFileSync(join(profileDir, f), 'utf8'));
-    profiles[p.alias] = p;
+function arg(name, fallback) {
+    const i = process.argv.indexOf(`--${name}`);
+    return i > 0 ? process.argv[i + 1] : fallback;
 }
+const historyFile = arg('history', join(__dirname, '../bench/history.csv'));
+const runsDir = arg('runs', '/Volumes/Data/sd-ai-bench/runs');
+const publishedDir = arg('published', join(__dirname, '../evals/results'));
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function findAlias(configName) {
-    // Match longest alias that appears in configName (greedy to avoid partial matches)
-    let best = null;
-    for (const alias of Object.keys(profiles)) {
-        if (configName.includes(alias) && (!best || alias.length > best.length)) {
-            best = alias;
-        }
-    }
-    return best;
-}
-
-function isCloud(alias) {
-    if (!alias) return true; // unknown → assume cloud
-    const cloudKeywords = ['gpt', 'gemini', 'claude', 'o1', 'o3', 'o4', 'GPT', 'Gemini', 'Claude'];
-    return cloudKeywords.some(k => alias.toLowerCase().includes(k.toLowerCase()));
-}
-
-function inferCloudFromConfig(configName) {
-    const cloud = ['gpt', 'gemini', 'claude', 'o1-', 'o3-', 'o4-', 'sonnet', 'opus', 'haiku'];
-    return cloud.some(k => configName.toLowerCase().includes(k));
-}
-
-function backendLabel(profile) {
-    if (!profile) return 'unknown';
-    const b = (profile.inferenceBackend || '').toLowerCase();
-    if (b === 'mlx_lm') return 'mlx_lm';
-    if (b === 'llama.cpp' || b === 'llamacpp') return 'llama.cpp';
-    return b || 'unknown';
-}
-
-function modelFamilyName(alias) {
-    if (!alias) return alias;
-    // Strip quantization / variation suffixes to get a human-readable family name
-    return alias
-        .replace(/-MLX-\d+(\.\d+)?(bit)?$/i, '')
-        .replace(/-Q\d+_K_[ML]$/i, '')
-        .replace(/-GGUF-Q\d+.*$/i, '')
-        .replace(/-IQ\d+.*$/i, '')
-        .replace(/-DQ\d+.*$/i, '')
-        .replace(/_/g, ' ')
-        .replace(/-/g, ' ');
-}
-
-// ── Process one leaderboard file ─────────────────────────────────────────────
-
-function processLeaderboard(filePath, preloaded) {
-    let raw;
-    if (preloaded) {
-        raw = preloaded;
-    } else {
-        try { raw = JSON.parse(readFileSync(filePath, 'utf8')); }
-        catch { return {}; }
-    }
-
-    const results = raw.results || [];
-    const byConfig = {};
-
-    for (const r of results) {
-        const name = r.engineConfigName;
-        if (!byConfig[name]) byConfig[name] = [];
-        byConfig[name].push(r);
-    }
-
-    // Per config: compute score + per-category breakdown + timing
-    const configStats = {};
-    for (const [name, items] of Object.entries(byConfig)) {
-        const cats = {};
-        let totalMs = 0;
-        for (const r of items) {
-            if (!cats[r.category]) cats[r.category] = { pass: 0, total: 0 };
-            cats[r.category].total++;
-            if (r.pass) cats[r.category].pass++;
-            totalMs += r.duration || 0;
-        }
-        const overall = items.filter(r => r.pass).length / items.length;
-        const categories = Object.fromEntries(
-            Object.entries(cats).map(([c, v]) => [c, +( v.pass / v.total).toFixed(3)])
-        );
-        configStats[name] = {
-            overall: +overall.toFixed(3),
-            categories,
-            avgTimeSeconds: +(totalMs / items.length / 1000).toFixed(1),
-            testCount: items.length,
-        };
-    }
-
-    return configStats;
-}
-
-// ── Aggregate best-per-alias ─────────────────────────────────────────────────
-
-function bestPerAlias(configStats, targetAlias) {
-    let best = null;
-    for (const [name, stats] of Object.entries(configStats)) {
-        const alias = findAlias(name);
-        if (alias !== targetAlias) continue;
-        if (!best || stats.overall > best.overall) {
-            best = { ...stats, bestConfig: name };
-        }
-    }
-    return best;
-}
-
-// ── Build output ─────────────────────────────────────────────────────────────
-
-// ── Merge community submissions ───────────────────────────────────────────────
-
-function mergeResults(base, communityDir) {
-    const merged = { ...base };
-    try {
-        for (const f of readdirSync(communityDir)) {
-            if (!f.endsWith('.json') || f.endsWith('.meta.json')) continue;
-            try {
-                const raw = JSON.parse(readFileSync(join(communityDir, f), 'utf8'));
-                const metaPath = join(communityDir, f.replace('.json', '.meta.json'));
-                const meta = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, 'utf8')) : {};
-                // Annotate each result with community metadata
-                (raw.results || []).forEach(r => {
-                    r._community = meta;
-                });
-                merged.results = [...(merged.results || []), ...(raw.results || [])];
-                console.log(`  + community: ${f} (${raw.results?.length ?? 0} results)`);
-            } catch (e) {
-                console.warn(`  ! skipping ${f}: ${e.message}`);
-            }
-        }
-    } catch { /* no community-results dir */ }
-    return merged;
-}
-
-import { existsSync } from 'fs';
-
-const LEADERBOARD_FILES = {
-    cld: join(ROOT, 'evals/results/leaderboard_cld_full_results.json'),
-    discuss: join(ROOT, 'evals/results/leaderboard_discuss_full_results.json'),
+const BOARDS = ['cld', 'discuss', 'sfd'];
+const PUBLISHED = {
+    cld: { file: 'leaderboard_cld_full_results.json.gz', prefix: 'qualitative-' },
+    discuss: { file: 'leaderboard_discussion_full_results.json.gz', prefix: 'seldon-' },
+    sfd: { file: 'leaderboard_sfd_full_results.json.gz', prefix: 'quantitative-' },
 };
-const COMMUNITY_DIR = join(ROOT, 'community-results');
+// A model's first run: the serial run if there is one, else the parallel run (for the
+// Muse Spark Open MLX build, the rerun with the mlx_lm memory fix).
+const FIRST_RUN_TIERS = ['quick', 'quick-p4fix', 'quick-p4'];
+const BACKEND = { llamacpp: 'llama.cpp', mlx: 'MLX' };
+// Settings experiments on a build that already has a row (the paper reports them apart):
+// DeepSeek V4 Flash at OpenRouter's default settings, gpt-oss-120b SFD at medium effort.
+const SETTINGS_RERUNS = ['DeepSeek-V4-Flash-Q8KXL-OR', 'gpt-oss-120b-Q8-effmed'];
 
-console.log('Processing CLD results…');
-const rawCld = JSON.parse(readFileSync(LEADERBOARD_FILES.cld, 'utf8'));
-const mergedCld = mergeResults(rawCld, COMMUNITY_DIR);
-const cldStats = processLeaderboard(null, mergedCld);
+// The cloud models the paper compares against, with display names. The published
+// leaderboard's other v2 configs (Claude Opus 5 and Sonnet 5, GPT-6 Astra and Luna,
+// GLM-5.3, Qwen3.8 Max, Qwen3.6 27B, Qwen3 8B) are left out.
+const CLOUD_NAMES = {
+    'claude-opus-5-5': 'Claude Opus 5.5', 'claude-fable-5-2': 'Claude Fable 5.2',
+    'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5',
+    'gemini-3.7-flash': 'Gemini 3.7 Flash', 'gemini-3.8-flash': 'Gemini 3.8 Flash', 'gemini-4-hydrogen': 'Gemini 4 Hydrogen',
+    'gemini-4-argon': 'Gemini 4 Argon', 'gemini-4-neon': 'Gemini 4 Neon', 'gemini-4-carbon': 'Gemini 4 Carbon',
+    'gpt-6.1-sol': 'GPT-6.1', 'kimi-k3': 'Kimi K3',
+    'deepseek-v4-pro': 'DeepSeek V4 Pro', 'deepseek-v4-flash': 'DeepSeek V4 Flash (hosted)',
+};
 
-console.log('Processing Discussion results…');
-const rawDiscuss = JSON.parse(readFileSync(LEADERBOARD_FILES.discuss, 'utf8'));
-const mergedDiscuss = mergeResults(rawDiscuss, COMMUNITY_DIR);
-const discussStats = processLeaderboard(null, mergedDiscuss);
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const median = (xs) => {
+    const s = [...xs].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+// Four decimals, so a percentage rounds once, from the exact rate.
+const r3 = (x) => +x.toFixed(4);
 
-// Collect cloud configs (no matching profile)
-const allConfigNames = new Set([...Object.keys(cldStats), ...Object.keys(discussStats)]);
-
-// Build model entries
-const modelMap = {};
-
-// Local models from profiles
-for (const [alias, profile] of Object.entries(profiles)) {
-    const cld = bestPerAlias(cldStats, alias);
-    const discuss = bestPerAlias(discussStats, alias);
-    if (!cld && !discuss) continue; // no results yet
-
-    // Pick contributor metadata from community meta if present
-    const sampleResult = (mergedCld.results || mergedDiscuss.results || [])
-        .find(r => r.engineConfigName && findAlias(r.engineConfigName) === alias);
-    const communityMeta = sampleResult?._community;
-
-    modelMap[alias] = {
-        alias,
-        family: modelFamilyName(alias),
-        quantization: profile.quantization || '',
-        parameters: profile.parameterCount || '',
-        backend: backendLabel(profile),
-        contextLoaded: profile.contextLoaded || null,
-        type: 'local',
-        contributor: communityMeta?.contributor || 'tleitch',
-        hardware: communityMeta?.hardware || 'Mac Studio M3 Ultra 512GB',
-        cld: cld || null,
-        discuss: discuss || null,
+function score(cats) {
+    const rates = Object.fromEntries(Object.entries(cats).map(([c, v]) => [c, v.passed / v.total]));
+    return {
+        overall: r3(mean(Object.values(rates))),
+        categories: Object.fromEntries(Object.entries(rates).map(([c, v]) => [c, r3(v)])),
     };
 }
 
-// Cloud models (configs without a matching profile)
-const cloudConfigs = {};
-for (const name of allConfigNames) {
-    if (findAlias(name)) continue; // has a local profile
-    if (!inferCloudFromConfig(name)) continue;
-    // Derive a display name from the config
-    const parts = name.split('-');
-    // e.g. qualitative-gemini-2.5-flash → "gemini-2.5-flash"
-    const enginePrefixes = ['qualitative-zero', 'qualitative', 'causal-chains', 'causal-decoder', 'recursivecausal'];
-    let model = name;
-    for (const p of enginePrefixes.sort((a, b) => b.length - a.length)) {
-        if (name.startsWith(p + '-')) { model = name.slice(p.length + 1); break; }
+function byConfig(rows) {
+    const out = {};
+    for (const r of rows) {
+        const c = ((out[r.engineConfigName] ??= {})[r.category] ??= { passed: 0, total: 0 });
+        c.total += 1;
+        if (r.pass) c.passed += 1;
     }
-    if (!cloudConfigs[model]) cloudConfigs[model] = { cldConfigs: [], discussConfigs: [] };
-    if (cldStats[name]) cloudConfigs[model].cldConfigs.push({ name, ...cldStats[name] });
-    if (discussStats[name]) cloudConfigs[model].discussConfigs.push({ name, ...discussStats[name] });
+    return out;
 }
 
-for (const [model, data] of Object.entries(cloudConfigs)) {
-    const bestCld = data.cldConfigs.sort((a, b) => b.overall - a.overall)[0] || null;
-    const bestDisc = data.discussConfigs.sort((a, b) => b.overall - a.overall)[0] || null;
-    modelMap['cloud-' + model] = {
-        alias: model,
-        family: model.replace(/-/g, ' '),
-        quantization: 'cloud API',
-        parameters: '',
-        backend: 'cloud API',
-        contextLoaded: null,
-        type: 'cloud',
-        contributor: 'tleitch',
-        hardware: '',
-        cld: bestCld ? { overall: bestCld.overall, categories: bestCld.categories, avgTimeSeconds: bestCld.avgTimeSeconds, testCount: bestCld.testCount, bestConfig: bestCld.name } : null,
-        discuss: bestDisc ? { overall: bestDisc.overall, categories: bestDisc.categories, avgTimeSeconds: bestDisc.avgTimeSeconds, testCount: bestDisc.testCount, bestConfig: bestDisc.name } : null,
+function timing(rows) {
+    const secs = rows.map((r) => (r.duration || 0) / 1000);
+    return { medianSeconds: +median(secs).toFixed(1), hours: +(secs.reduce((a, b) => a + b, 0) / 3600).toFixed(2) };
+}
+
+const models = {};
+const categories = Object.fromEntries(BOARDS.map((b) => [b, new Set()]));
+
+// ── Cloud: the published leaderboard ─────────────────────────────────────────
+
+for (const board of BOARDS) {
+    const { file, prefix } = PUBLISHED[board];
+    const raw = JSON.parse(gunzipSync(readFileSync(join(publishedDir, file))).toString('utf8'));
+    const rows = (raw.results ?? raw).filter((r) => r.generation === 'v2' && r.engineConfigName.startsWith(prefix) && !r.engineConfigName.startsWith(prefix + 'sdcode-'));
+    for (const [config, cats] of Object.entries(byConfig(rows))) {
+        const alias = config.slice(prefix.length);
+        if (!CLOUD_NAMES[alias]) continue;
+        const configRows = rows.filter((r) => r.engineConfigName === config);
+        const m = (models['cloud:' + alias] ??= { alias, family: CLOUD_NAMES[alias], type: 'cloud', backend: 'cloud API' });
+        m[board] = {
+            ...score(cats),
+            ...timing(configRows),
+            cost: +configRows.reduce((a, r) => a + (r.cost?.total ?? 0), 0).toFixed(2),
+            testCount: configRows.length,
+            bestConfig: config,
+        };
+        Object.keys(cats).forEach((c) => categories[board].add(c));
+    }
+}
+for (const alias of Object.keys(CLOUD_NAMES)) if (!models['cloud:' + alias]) throw new Error(`no published results for ${alias}`);
+
+// ── Local: bench/history.csv and the run archive ─────────────────────────────
+
+const [header, ...lines] = readFileSync(historyFile, 'utf8').trim().split('\n');
+const cols = header.split(',');
+const history = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])));
+
+function readRun(alias, board, tier) {
+    const dir = join(runsDir, `${alias}_${board}_${tier}`);
+    if (!existsSync(dir)) return null;
+    const files = readdirSync(dir).filter((f) => f.endsWith('_full_results.json'));
+    if (!files.length) return null;
+    const mtime = (f) => statSync(join(dir, f)).mtimeMs;
+    const latest = files.sort((a, b) => mtime(a) - mtime(b)).at(-1);
+    const profilePath = join(dir, 'profile.json');
+    return {
+        rows: JSON.parse(readFileSync(join(dir, latest), 'utf8')).results,
+        profile: existsSync(profilePath) ? JSON.parse(readFileSync(profilePath, 'utf8')) : {},
     };
 }
 
-const models = Object.values(modelMap).sort((a, b) => {
-    const aScore = (a.cld?.overall ?? a.discuss?.overall ?? 0);
-    const bScore = (b.cld?.overall ?? b.discuss?.overall ?? 0);
-    return bScore - aScore;
-});
+for (const alias of new Set(history.map((r) => r.alias).filter((a) => !SETTINGS_RERUNS.includes(a)))) {
+    for (const board of BOARDS) {
+        const mine = (t) => history.filter((r) => r.alias === alias && r.board === board && r.tier === t);
+        const tier = FIRST_RUN_TIERS.find((t) => mine(t).length);
+        if (!tier) continue;
+        const configs = {};
+        for (const r of mine(tier)) (configs[r.engineConfig] ??= {})[r.category] = { passed: +r.passed, total: +r.total };
+        const [config, cats] = Object.entries(configs).sort((a, b) => score(b[1]).overall - score(a[1]).overall)[0];
+        const run = readRun(alias, board, tier);
+        const m = (models['local:' + alias] ??= { alias, family: alias, type: 'local' });
+        if (run?.profile.alias) {
+            const p = run.profile;
+            Object.assign(m, {
+                family: p.family ?? alias,
+                quantization: p.quant ?? '',
+                sizeGB: p.sizeGB ?? null,
+                backend: BACKEND[p.backend] ?? p.backend,
+                source: p.source ?? '',
+            });
+        }
+        const configRows = run ? run.rows.filter((r) => r.engineConfigName === config) : [];
+        const parallel = tier === 'quick' ? 1 : 4;
+        // Hours: summed test time for a serial run (as for cloud); wall time for a parallel
+        // run, where four tests overlap.
+        const wallHours = Math.max(...mine(tier).map((r) => +r.minutes)) / 60;
+        const t = configRows.length ? timing(configRows) : {};
+        if (parallel > 1) t.hours = +wallHours.toFixed(2);
+        m[board] = {
+            ...score(cats),
+            ...t,
+            cost: null,
+            testCount: Object.values(cats).reduce((a, c) => a + c.total, 0),
+            bestConfig: config,
+            run: tier,
+            parallel,
+        };
+        Object.keys(cats).forEach((c) => categories[board].add(c));
+    }
+}
 
-// Derive category list from results
-const cldCategories = [...new Set(Object.values(cldStats).flatMap(s => Object.keys(s.categories)))].sort();
-const discussCategories = [...new Set(Object.values(discussStats).flatMap(s => Object.keys(s.categories)))].sort();
+const list = Object.values(models).map((m) => {
+    for (const b of BOARDS) m[b] ??= null;
+    const scored = BOARDS.filter((b) => m[b]);
+    return { ...m, mean: scored.length === BOARDS.length ? r3(mean(scored.map((b) => m[b].overall))) : null };
+});
+list.sort((a, b) => (b.mean ?? -1) - (a.mean ?? -1));
 
 const output = {
     generated: new Date().toISOString().split('T')[0],
-    categories: { cld: cldCategories, discuss: discussCategories },
-    models,
+    publishedAsOf: '2026-11-30',
+    hardware: 'Mac Studio M3 Ultra, 512 GB',
+    judge: 'gemini-3.8-flash',
+    categories: Object.fromEntries(BOARDS.map((b) => [b, [...categories[b]].sort()])),
+    models: list,
 };
-
 const outPath = join(__dirname, 'data/leaderboard.json');
 writeFileSync(outPath, JSON.stringify(output, null, 2));
-console.log(`Written ${models.length} models to ${outPath}`);
-console.log(`  Local: ${models.filter(m => m.type === 'local').length}`);
-console.log(`  Cloud: ${models.filter(m => m.type === 'cloud').length}`);
+const n = (t) => list.filter((m) => m.type === t).length;
+console.log(`Written ${list.length} models to ${outPath}: ${n('local')} local, ${n('cloud')} cloud`);

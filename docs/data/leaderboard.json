@@ -1,5 +1,8 @@
 {
-  "generated": "2026-04-22",
+  "generated": "2026-12-17",
+  "publishedAsOf": "2026-11-30",
+  "hardware": "Mac Studio M3 Ultra, 512 GB",
+  "judge": "gemini-3.8-flash",
   "categories": {
     "cld": [
       "conformance",
@@ -10,752 +13,1319 @@
     "discuss": [
       "errorFixingSuggestions",
       "feedbackExplanation",
-      "modelBuildingSteps"
+      "modelBuildingSteps",
+      "modelScoping",
+      "policyGuidance"
+    ],
+    "sfd": [
+      "behavioralPattern",
+      "conformance",
+      "physicalLaws",
+      "quantitativeCausalReasoning",
+      "quantitativeErrorFixing",
+      "quantitativeIteration",
+      "quantitativeModularModification",
+      "quantitativeModularReasoning",
+      "quantitativeModularTranslation",
+      "quantitativeTranslation",
+      "simulationCompletion",
+      "variableDocumentation"
     ]
   },
   "models": [
     {
-      "alias": "gemini-2.5-flash",
-      "family": "gemini 2.5 flash",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
+      "alias": "claude-opus-5-5",
+      "family": "Claude Opus 5.5",
       "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
+      "backend": "cloud API",
       "cld": {
-        "overall": 0.887,
+        "overall": 1,
         "categories": {
           "qualitativeTranslation": 1,
-          "conformance": 0.833,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.875
-        },
-        "avgTimeSeconds": 17.2,
-        "testCount": 53,
-        "bestConfig": "qualitative-gemini-2.5-flash"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gemini-3.1-pro-preview",
-      "family": "gemini 3.1 pro preview",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.849,
-        "categories": {
-          "qualitativeTranslation": 1,
-          "conformance": 0.722,
-          "qualitativeCausalReasoning": 0,
+          "conformance": 1,
+          "qualitativeCausalReasoning": 1,
           "qualitativeIteration": 1
         },
-        "avgTimeSeconds": 50.6,
+        "medianSeconds": 11.3,
+        "hours": 0.22,
+        "cost": 1.95,
         "testCount": 53,
-        "bestConfig": "qualitative-gemini-3.1-pro-preview"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "Kimi-K2.5-MLX-3bit",
-      "family": "Kimi K2.5",
-      "quantization": "MLX-3bit",
-      "parameters": "671B",
-      "backend": "mlx_lm",
-      "contextLoaded": 163840,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": null,
-      "discuss": {
-        "overall": 0.833,
-        "categories": {
-          "feedbackExplanation": 0.75,
-          "modelBuildingSteps": 1
-        },
-        "avgTimeSeconds": 263.7,
-        "testCount": 6,
-        "bestConfig": "seldon-Kimi-K2.5-MLX-3bit-ctx164k-t0.1-p0.9-k20-seed4242"
-      }
-    },
-    {
-      "alias": "gpt-5.1",
-      "family": "gpt 5.1",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.83,
-        "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.722,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 1
-        },
-        "avgTimeSeconds": 41.6,
-        "testCount": 53,
-        "bestConfig": "qualitative-gpt-5.1"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "claude-sonnet-4-5",
-      "family": "claude sonnet 4 5",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.83,
-        "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.833,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.625
-        },
-        "avgTimeSeconds": 17.3,
-        "testCount": 53,
-        "bestConfig": "qualitative-claude-sonnet-4-5"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gemini-3-pro-preview",
-      "family": "gemini 3 pro preview",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.811,
-        "categories": {
-          "qualitativeTranslation": 1,
-          "conformance": 0.611,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.875
-        },
-        "avgTimeSeconds": 22.2,
-        "testCount": 53,
-        "bestConfig": "qualitative-gemini-3-pro-preview"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "claude-opus-4-5",
-      "family": "claude opus 4 5",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.811,
-        "categories": {
-          "qualitativeTranslation": 0.875,
-          "conformance": 0.889,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.75
-        },
-        "avgTimeSeconds": 15,
-        "testCount": 53,
-        "bestConfig": "qualitative-claude-opus-4-5"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gemini-2.5-pro",
-      "family": "gemini 2.5 pro",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.792,
-        "categories": {
-          "qualitativeTranslation": 0.917,
-          "conformance": 0.722,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.875
-        },
-        "avgTimeSeconds": 26.7,
-        "testCount": 53,
-        "bestConfig": "qualitative-gemini-2.5-pro"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "claude-opus-4-6",
-      "family": "claude opus 4 6",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.792,
-        "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.722,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.625
-        },
-        "avgTimeSeconds": 16.9,
-        "testCount": 53,
-        "bestConfig": "qualitative-claude-opus-4-6"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "Kimi-K2.5-GGUF-Q3",
-      "family": "Kimi K2.5",
-      "quantization": "Q3",
-      "parameters": "671B",
-      "backend": "llama.cpp",
-      "contextLoaded": 16384,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.774,
-        "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.889,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.125
-        },
-        "avgTimeSeconds": 116.4,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-Kimi-K2.5-GGUF-Q3-ctx16k-t0-seed4242"
+        "bestConfig": "qualitative-claude-opus-5-5"
       },
       "discuss": {
-        "overall": 0.714,
-        "categories": {
-          "feedbackExplanation": 0.667,
-          "modelBuildingSteps": 1,
-          "errorFixingSuggestions": 0.5
-        },
-        "avgTimeSeconds": 525.7,
-        "testCount": 14,
-        "bestConfig": "seldon-Kimi-K2.5-GGUF-Q3-ctx16k-t0.1-p0.9-k20-seed4242"
-      }
-    },
-    {
-      "alias": "gemini-2.5-flash-preview-09-2025",
-      "family": "gemini 2.5 flash preview 09 2025",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.774,
-        "categories": {
-          "qualitativeTranslation": 1,
-          "conformance": 0.667,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.625
-        },
-        "avgTimeSeconds": 12.8,
-        "testCount": 53,
-        "bestConfig": "qualitative-gemini-2.5-flash-preview-09-2025"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gpt-5.2",
-      "family": "gpt 5.2",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.755,
-        "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.722,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.5
-        },
-        "avgTimeSeconds": 38.3,
-        "testCount": 53,
-        "bestConfig": "qualitative-gpt-5.2"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "o4-mini",
-      "family": "o4 mini",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.755,
-        "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.778,
-          "qualitativeCausalReasoning": 0.667,
-          "qualitativeIteration": 0.125
-        },
-        "avgTimeSeconds": 22.4,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-o4-mini"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gpt-5-mini",
-      "family": "gpt 5 mini",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.736,
-        "categories": {
-          "qualitativeTranslation": 0.75,
-          "conformance": 0.667,
-          "qualitativeCausalReasoning": 0.667,
-          "qualitativeIteration": 0.875
-        },
-        "avgTimeSeconds": 47.3,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-gpt-5-mini"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gemini-3-flash-preview",
-      "family": "gemini 3 flash preview",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.717,
-        "categories": {
-          "qualitativeTranslation": 0.875,
-          "conformance": 0.667,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.625
-        },
-        "avgTimeSeconds": 35.8,
-        "testCount": 53,
-        "bestConfig": "qualitative-gemini-3-flash-preview"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "claude-sonnet-4-6",
-      "family": "claude sonnet 4 6",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.717,
-        "categories": {
-          "qualitativeTranslation": 0.833,
-          "conformance": 0.667,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.625
-        },
-        "avgTimeSeconds": 17.6,
-        "testCount": 53,
-        "bestConfig": "qualitative-claude-sonnet-4-6"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "DeepSeek-V3_2-MLX-4",
-      "family": "DeepSeek V3 2",
-      "quantization": "MLX-4",
-      "parameters": "671B",
-      "backend": "mlx_lm",
-      "contextLoaded": 64000,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.698,
-        "categories": {
-          "qualitativeTranslation": 0.792,
-          "conformance": 0.944,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.125
-        },
-        "avgTimeSeconds": 205.5,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-DeepSeek-V3_2-MLX-4-ctx164k-t0.1-p0.95-seed4242"
-      },
-      "discuss": {
-        "overall": 0,
-        "categories": {
-          "feedbackExplanation": 0,
-          "modelBuildingSteps": 0
-        },
-        "avgTimeSeconds": 54.8,
-        "testCount": 4,
-        "bestConfig": "seldon-DeepSeek-V3_2-MLX-4-ctx164k-t0-p1-seed4242"
-      }
-    },
-    {
-      "alias": "DeepSeek-V3_2-Q4_K_M",
-      "family": "DeepSeek V3 2",
-      "quantization": "Q4_K_M",
-      "parameters": "671B",
-      "backend": "llama.cpp",
-      "contextLoaded": 163840,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.698,
-        "categories": {
-          "qualitativeTranslation": 0.917,
-          "conformance": 0.611,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.5
-        },
-        "avgTimeSeconds": 329.6,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-DeepSeek-V3_2-Q4_K_M-t0-p1-seed4242"
-      },
-      "discuss": {
-        "overall": 0.6,
+        "overall": 0.8895,
         "categories": {
           "feedbackExplanation": 0.5,
           "modelBuildingSteps": 1,
-          "errorFixingSuggestions": 0.5
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.9474
         },
-        "avgTimeSeconds": 4787.5,
-        "testCount": 10,
-        "bestConfig": "seldon-DeepSeek-V3_2-Q4_K_M-ctx82k-t0.1-p0.95-seed4242"
-      }
-    },
-    {
-      "alias": "gpt-5",
-      "family": "gpt 5",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.679,
-        "categories": {
-          "qualitativeTranslation": 0.875,
-          "conformance": 0.722,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.125
-        },
-        "avgTimeSeconds": 38,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-gpt-5"
+        "medianSeconds": 39.7,
+        "hours": 0.49,
+        "cost": 11.95,
+        "testCount": 45,
+        "bestConfig": "seldon-claude-opus-5-5"
       },
-      "discuss": null
-    },
-    {
-      "alias": "gpt-5-nano",
-      "family": "gpt 5 nano",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.66,
+      "sfd": {
+        "overall": 0.9317,
         "categories": {
-          "qualitativeTranslation": 0.792,
-          "conformance": 0.778,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.25
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 1,
+          "conformance": 1,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 0.7143,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 1
         },
-        "avgTimeSeconds": 34.2,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-gpt-5-nano"
+        "medianSeconds": 37.7,
+        "hours": 1.22,
+        "cost": 11.89,
+        "testCount": 93,
+        "bestConfig": "quantitative-claude-opus-5-5"
       },
-      "discuss": null
+      "mean": 0.9404
     },
     {
-      "alias": "Qwen3.5-397B-Q4_K_M",
-      "family": "Qwen3.5 397B",
-      "quantization": "Q4_K_M",
-      "parameters": "397B",
-      "backend": "llama.cpp",
-      "contextLoaded": 64000,
+      "alias": "gemini-3.7-flash",
+      "family": "Gemini 3.7 Flash",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.9167,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 1,
+          "qualitativeCausalReasoning": 0.6667,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 4.8,
+        "hours": 0.08,
+        "cost": 0.34,
+        "testCount": 53,
+        "bestConfig": "qualitative-gemini-3.7-flash"
+      },
+      "discuss": {
+        "overall": 0.8684,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.8421
+        },
+        "medianSeconds": 5.7,
+        "hours": 0.08,
+        "cost": 2.44,
+        "testCount": 45,
+        "bestConfig": "seldon-gemini-3.7-flash"
+      },
+      "sfd": {
+        "overall": 0.9417,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 1,
+          "conformance": 0.8333,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 14.6,
+        "hours": 0.43,
+        "cost": 2.21,
+        "testCount": 93,
+        "bestConfig": "quantitative-gemini-3.7-flash"
+      },
+      "mean": 0.9089
+    },
+    {
+      "alias": "gemini-4-hydrogen",
+      "family": "Gemini 4 Hydrogen",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.9167,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 1,
+          "qualitativeCausalReasoning": 0.6667,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 10.7,
+        "hours": 0.21,
+        "cost": 1.28,
+        "testCount": 53,
+        "bestConfig": "qualitative-gemini-4-hydrogen"
+      },
+      "discuss": {
+        "overall": 0.8079,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 0.75,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.7895
+        },
+        "medianSeconds": 25.7,
+        "hours": 0.34,
+        "cost": 6.06,
+        "testCount": 45,
+        "bestConfig": "seldon-gemini-4-hydrogen"
+      },
+      "sfd": {
+        "overall": 0.937,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 1,
+          "conformance": 0.9444,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 41,
+        "hours": 1.26,
+        "cost": 8.3,
+        "testCount": 93,
+        "bestConfig": "quantitative-gemini-4-hydrogen"
+      },
+      "mean": 0.8872
+    },
+    {
+      "alias": "Muse-Spark-Open-MLX-oQ3e",
+      "family": "Muse Spark Open 816B-A42B",
       "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
+      "quantization": "oQ3e",
+      "sizeGB": 372,
+      "backend": "MLX",
+      "source": "mlx-community/Muse-Spark-Open-816B-A42B-oQ3e",
       "cld": {
-        "overall": 0.642,
+        "overall": 0.9757,
         "categories": {
-          "qualitativeTranslation": 0.958,
-          "conformance": 0.611,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0
+          "qualitativeTranslation": 0.9583,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 1
         },
-        "avgTimeSeconds": 100.9,
+        "medianSeconds": 343.3,
+        "hours": 2.93,
+        "cost": null,
         "testCount": 53,
-        "bestConfig": "qualitative-zero-Qwen3.5-397B-Q4_K_M-ctx64k-t0-p0.95-seed4242"
+        "bestConfig": "qualitative-Muse-Spark-Open-MLX-oQ3e-t0.1-p0.95",
+        "run": "quick-p4fix",
+        "parallel": 4
       },
-      "discuss": null
+      "discuss": {
+        "overall": 0.8623,
+        "categories": {
+          "feedbackExplanation": 0.6667,
+          "modelBuildingSteps": 0.75,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.8947
+        },
+        "medianSeconds": 504,
+        "hours": 6.73,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-Muse-Spark-Open-MLX-oQ3e-t0.1-p0.95",
+        "run": "quick-p4fix",
+        "parallel": 4
+      },
+      "sfd": {
+        "overall": 0.8171,
+        "categories": {
+          "quantitativeTranslation": 0.8889,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 0.8889,
+          "conformance": 0.8333,
+          "quantitativeErrorFixing": 0.8571,
+          "behavioralPattern": 0.8,
+          "physicalLaws": 1,
+          "variableDocumentation": 0.7143,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.6,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 0.8889
+        },
+        "medianSeconds": 1001.6,
+        "hours": 7.22,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-Muse-Spark-Open-MLX-oQ3e-t1-p1",
+        "run": "quick-p4fix",
+        "parallel": 4
+      },
+      "mean": 0.885
+    },
+    {
+      "alias": "gemini-4-argon",
+      "family": "Gemini 4 Argon",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.9028,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 0.6667,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 15.2,
+        "hours": 0.24,
+        "cost": 1.4,
+        "testCount": 53,
+        "bestConfig": "qualitative-gemini-4-argon"
+      },
+      "discuss": {
+        "overall": 0.8412,
+        "categories": {
+          "feedbackExplanation": 0.6667,
+          "modelBuildingSteps": 0.75,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.7895
+        },
+        "medianSeconds": 25.4,
+        "hours": 0.31,
+        "cost": 12.92,
+        "testCount": 45,
+        "bestConfig": "seldon-gemini-4-argon"
+      },
+      "sfd": {
+        "overall": 0.9094,
+        "categories": {
+          "quantitativeTranslation": 0.8889,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 0.8889,
+          "conformance": 0.7222,
+          "quantitativeErrorFixing": 0.8571,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 1,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 0.8889
+        },
+        "medianSeconds": 36.1,
+        "hours": 1.06,
+        "cost": 9.3,
+        "testCount": 93,
+        "bestConfig": "quantitative-gemini-4-argon"
+      },
+      "mean": 0.8845
+    },
+    {
+      "alias": "Muse-Spark-Open-UD-Q3KXL",
+      "family": "Muse Spark Open 816B-A42B",
+      "type": "local",
+      "quantization": "UD-Q3_K_XL",
+      "sizeGB": 401,
+      "backend": "llama.cpp",
+      "source": "unsloth/Muse-Spark-Open-816B-A42B-GGUF",
+      "cld": {
+        "overall": 0.9757,
+        "categories": {
+          "qualitativeTranslation": 0.9583,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 215,
+        "hours": 4.08,
+        "cost": null,
+        "testCount": 53,
+        "bestConfig": "qualitative-Muse-Spark-Open-UD-Q3KXL-t0.1-p0.95",
+        "run": "quick",
+        "parallel": 1
+      },
+      "discuss": {
+        "overall": 0.8293,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 0.8571,
+          "modelScoping": 1,
+          "policyGuidance": 0.7895
+        },
+        "medianSeconds": 471.9,
+        "hours": 7.05,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-Muse-Spark-Open-UD-Q3KXL-t0.1-p0.95",
+        "run": "quick",
+        "parallel": 1
+      },
+      "sfd": {
+        "overall": 0.8224,
+        "categories": {
+          "quantitativeTranslation": 0.8889,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 0.6667,
+          "conformance": 0.8333,
+          "quantitativeErrorFixing": 0.8571,
+          "behavioralPattern": 1,
+          "physicalLaws": 0.5556,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.4,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 581,
+        "hours": 16.54,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-Muse-Spark-Open-UD-Q3KXL-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "mean": 0.8758
+    },
+    {
+      "alias": "DeepSeek-V4.1-Flash-1017-UD-IQ3XXS",
+      "family": "DeepSeek V4.1 Flash 1017",
+      "type": "local",
+      "quantization": "UD-IQ3_XXS",
+      "sizeGB": 395,
+      "backend": "llama.cpp",
+      "source": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+      "cld": {
+        "overall": 0.9896,
+        "categories": {
+          "qualitativeTranslation": 0.9583,
+          "conformance": 1,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 98.9,
+        "hours": 2.56,
+        "cost": null,
+        "testCount": 53,
+        "bestConfig": "qualitative-DeepSeek-V4.1-Flash-1017-UD-IQ3XXS-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "discuss": {
+        "overall": 0.8789,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.8947
+        },
+        "medianSeconds": 185.1,
+        "hours": 2.9,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-DeepSeek-V4.1-Flash-1017-UD-IQ3XXS-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "sfd": {
+        "overall": 0.7583,
+        "categories": {
+          "quantitativeTranslation": 0.8889,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 0.7778,
+          "conformance": 0.6667,
+          "quantitativeErrorFixing": 0.1429,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 0.8571,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.6,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 409.5,
+        "hours": 12.23,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-DeepSeek-V4.1-Flash-1017-UD-IQ3XXS-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "mean": 0.8756
+    },
+    {
+      "alias": "claude-fable-5-2",
+      "family": "Claude Fable 5.2",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.8333,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 1,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 21,
+        "hours": 0.36,
+        "cost": 4.58,
+        "testCount": 53,
+        "bestConfig": "qualitative-claude-fable-5-2"
+      },
+      "discuss": {
+        "overall": 0.8456,
+        "categories": {
+          "feedbackExplanation": 0.3333,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.8947
+        },
+        "medianSeconds": 61.5,
+        "hours": 0.8,
+        "cost": 26.48,
+        "testCount": 45,
+        "bestConfig": "seldon-claude-fable-5-2"
+      },
+      "sfd": {
+        "overall": 0.9417,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 1,
+          "conformance": 1,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.8333,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 64.7,
+        "hours": 2.41,
+        "cost": 33.48,
+        "testCount": 93,
+        "bestConfig": "quantitative-claude-fable-5-2"
+      },
+      "mean": 0.8735
+    },
+    {
+      "alias": "gemini-3.8-flash",
+      "family": "Gemini 3.8 Flash",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.8194,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 6.5,
+        "hours": 0.1,
+        "cost": 0.42,
+        "testCount": 53,
+        "bestConfig": "qualitative-gemini-3.8-flash"
+      },
+      "discuss": {
+        "overall": 0.7746,
+        "categories": {
+          "feedbackExplanation": 0.3333,
+          "modelBuildingSteps": 0.75,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.7895
+        },
+        "medianSeconds": 10.4,
+        "hours": 0.13,
+        "cost": 2.57,
+        "testCount": 45,
+        "bestConfig": "seldon-gemini-3.8-flash"
+      },
+      "sfd": {
+        "overall": 0.9299,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 1,
+          "conformance": 0.9444,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 0.7143,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 1,
+          "quantitativeModularReasoning": 0.8333,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 26.4,
+        "hours": 0.8,
+        "cost": 3.75,
+        "testCount": 93,
+        "bestConfig": "quantitative-gemini-3.8-flash"
+      },
+      "mean": 0.8413
+    },
+    {
+      "alias": "gemini-4-neon",
+      "family": "Gemini 4 Neon",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.8194,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 30.4,
+        "hours": 0.72,
+        "cost": 3.62,
+        "testCount": 53,
+        "bestConfig": "qualitative-gemini-4-neon"
+      },
+      "discuss": {
+        "overall": 0.7518,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 0.75,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 0.6667,
+          "policyGuidance": 0.8421
+        },
+        "medianSeconds": 70.6,
+        "hours": 0.86,
+        "cost": 13.67,
+        "testCount": 45,
+        "bestConfig": "seldon-gemini-4-neon"
+      },
+      "sfd": {
+        "overall": 0.9417,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 1,
+          "conformance": 1,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.8333,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 123.2,
+        "hours": 4.5,
+        "cost": 21.99,
+        "testCount": 93,
+        "bestConfig": "quantitative-gemini-4-neon"
+      },
+      "mean": 0.8376
+    },
+    {
+      "alias": "claude-sonnet-5-5",
+      "family": "Claude Sonnet 5.5",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.7917,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.8333,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 7.5,
+        "hours": 0.16,
+        "cost": 0.99,
+        "testCount": 53,
+        "bestConfig": "qualitative-claude-sonnet-5-5"
+      },
+      "discuss": {
+        "overall": 0.8228,
+        "categories": {
+          "feedbackExplanation": 0.1667,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.9474
+        },
+        "medianSeconds": 24.9,
+        "hours": 0.36,
+        "cost": 5.98,
+        "testCount": 45,
+        "bestConfig": "seldon-claude-sonnet-5-5"
+      },
+      "sfd": {
+        "overall": 0.8975,
+        "categories": {
+          "quantitativeTranslation": 0.8889,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 0.6667,
+          "conformance": 1,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 0.7143,
+          "simulationCompletion": 0.8333,
+          "quantitativeModularModification": 1,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 35.4,
+        "hours": 1.2,
+        "cost": 7.66,
+        "testCount": 93,
+        "bestConfig": "quantitative-claude-sonnet-5-5"
+      },
+      "mean": 0.8373
+    },
+    {
+      "alias": "gpt-6.1-sol",
+      "family": "GPT-6.1",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.9063,
+        "categories": {
+          "qualitativeTranslation": 0.9583,
+          "conformance": 1,
+          "qualitativeCausalReasoning": 0.6667,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 15.9,
+        "hours": 0.31,
+        "cost": 0.71,
+        "testCount": 53,
+        "bestConfig": "qualitative-gpt-6.1-sol"
+      },
+      "discuss": {
+        "overall": 0.7579,
+        "categories": {
+          "feedbackExplanation": 0,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.7895
+        },
+        "medianSeconds": 26.6,
+        "hours": 0.32,
+        "cost": 4.41,
+        "testCount": 45,
+        "bestConfig": "seldon-gpt-6.1-sol"
+      },
+      "sfd": {
+        "overall": 0.781,
+        "categories": {
+          "quantitativeTranslation": 0.6667,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 0.7778,
+          "conformance": 1,
+          "quantitativeErrorFixing": 0.5714,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 1,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.3333,
+          "quantitativeModularTranslation": 0.5556
+        },
+        "medianSeconds": 66.4,
+        "hours": 1.91,
+        "cost": 4.73,
+        "testCount": 93,
+        "bestConfig": "quantitative-gpt-6.1-sol"
+      },
+      "mean": 0.8151
+    },
+    {
+      "alias": "gemini-4-carbon",
+      "family": "Gemini 4 Carbon",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.7049,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 0,
+          "qualitativeIteration": 0.875
+        },
+        "medianSeconds": 34.8,
+        "hours": 0.6,
+        "cost": 2.51,
+        "testCount": 53,
+        "bestConfig": "qualitative-gemini-4-carbon"
+      },
+      "discuss": {
+        "overall": 0.8474,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.7368
+        },
+        "medianSeconds": 55.8,
+        "hours": 0.98,
+        "cost": 15.49,
+        "testCount": 45,
+        "bestConfig": "seldon-gemini-4-carbon"
+      },
+      "sfd": {
+        "overall": 0.8696,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 0.8889,
+          "conformance": 0.8333,
+          "quantitativeErrorFixing": 0.8571,
+          "behavioralPattern": 1,
+          "physicalLaws": 0.8889,
+          "variableDocumentation": 1,
+          "simulationCompletion": 0.8333,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 95.9,
+        "hours": 3.31,
+        "cost": 18.89,
+        "testCount": 93,
+        "bestConfig": "quantitative-gemini-4-carbon"
+      },
+      "mean": 0.8073
+    },
+    {
+      "alias": "kimi-k3",
+      "family": "Kimi K3",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.8854,
+        "categories": {
+          "qualitativeTranslation": 0.9583,
+          "conformance": 0.8333,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 0.75
+        },
+        "medianSeconds": 56,
+        "hours": 2.15,
+        "cost": 4.7,
+        "testCount": 53,
+        "bestConfig": "qualitative-kimi-k3"
+      },
+      "discuss": {
+        "overall": 0.7518,
+        "categories": {
+          "feedbackExplanation": 0.1667,
+          "modelBuildingSteps": 0.75,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 1,
+          "policyGuidance": 0.8421
+        },
+        "medianSeconds": 138.1,
+        "hours": 2.18,
+        "cost": 9.37,
+        "testCount": 45,
+        "bestConfig": "seldon-kimi-k3"
+      },
+      "sfd": {
+        "overall": 0.7671,
+        "categories": {
+          "quantitativeTranslation": 0.6667,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 0.8889,
+          "conformance": 0.6667,
+          "quantitativeErrorFixing": 1,
+          "behavioralPattern": 1,
+          "physicalLaws": 0.7778,
+          "variableDocumentation": 0.5714,
+          "simulationCompletion": 0.6667,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 217.7,
+        "hours": 6.45,
+        "cost": 14.7,
+        "testCount": 93,
+        "bestConfig": "quantitative-kimi-k3"
+      },
+      "mean": 0.8014
+    },
+    {
+      "alias": "claude-haiku-5-5",
+      "family": "Claude Haiku 5.5",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.7743,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.8889,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 0.875
+        },
+        "medianSeconds": 9.8,
+        "hours": 0.16,
+        "cost": 0.07,
+        "testCount": 53,
+        "bestConfig": "qualitative-claude-haiku-5-5"
+      },
+      "discuss": {
+        "overall": 0.7885,
+        "categories": {
+          "feedbackExplanation": 0.3333,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 0.7143,
+          "modelScoping": 1,
+          "policyGuidance": 0.8947
+        },
+        "medianSeconds": 23.9,
+        "hours": 0.34,
+        "cost": 0.86,
+        "testCount": 45,
+        "bestConfig": "seldon-claude-haiku-5-5"
+      },
+      "sfd": {
+        "overall": 0.8254,
+        "categories": {
+          "quantitativeTranslation": 0.8889,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 0.8889,
+          "conformance": 0.8333,
+          "quantitativeErrorFixing": 0.8571,
+          "behavioralPattern": 1,
+          "physicalLaws": 1,
+          "variableDocumentation": 0.7143,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0,
+          "quantitativeModularReasoning": 0.8333,
+          "quantitativeModularTranslation": 0.8889
+        },
+        "medianSeconds": 30.8,
+        "hours": 1.03,
+        "cost": 0.48,
+        "testCount": 93,
+        "bestConfig": "quantitative-claude-haiku-5-5"
+      },
+      "mean": 0.7961
+    },
+    {
+      "alias": "DeepSeek-V4-Flash-Q8KXL",
+      "family": "DeepSeek V4 Flash",
+      "type": "local",
+      "quantization": "UD-Q8_K_XL",
+      "sizeGB": 151,
+      "backend": "llama.cpp",
+      "source": "unsloth/DeepSeek-V4-Flash-GGUF",
+      "cld": {
+        "overall": 0.7847,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.7222,
+          "qualitativeCausalReasoning": 0.6667,
+          "qualitativeIteration": 0.75
+        },
+        "medianSeconds": 110.2,
+        "hours": 1.85,
+        "cost": null,
+        "testCount": 53,
+        "bestConfig": "qualitative-DeepSeek-V4-Flash-Q8KXL-t0-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "discuss": {
+        "overall": 0.6827,
+        "categories": {
+          "feedbackExplanation": 0,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 0.5714,
+          "modelScoping": 1,
+          "policyGuidance": 0.8421
+        },
+        "medianSeconds": 134.1,
+        "hours": 2.58,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-DeepSeek-V4-Flash-Q8KXL-t0-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "sfd": {
+        "overall": 0.7331,
+        "categories": {
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 0.3333,
+          "quantitativeIteration": 0.7778,
+          "conformance": 0.7222,
+          "quantitativeErrorFixing": 0.4286,
+          "behavioralPattern": 0.8,
+          "physicalLaws": 0.7778,
+          "variableDocumentation": 0.8571,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.6,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 1
+        },
+        "medianSeconds": 240.6,
+        "hours": 6.83,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-DeepSeek-V4-Flash-Q8KXL-t0-p0.9-k20",
+        "run": "quick",
+        "parallel": 1
+      },
+      "mean": 0.7335
+    },
+    {
+      "alias": "gpt-oss-120b-MLX-MXFP4-Q8",
+      "family": "gpt-oss 120B",
+      "type": "local",
+      "quantization": "MXFP4-Q8",
+      "sizeGB": 63,
+      "backend": "MLX",
+      "source": "mlx-community/gpt-oss-120b-MXFP4-Q8",
+      "cld": {
+        "overall": 0.9722,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.8889,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 101.9,
+        "hours": 1.38,
+        "cost": null,
+        "testCount": 53,
+        "bestConfig": "qualitative-gpt-oss-120b-MLX-MXFP4-Q8-t1-p1",
+        "run": "quick-p4",
+        "parallel": 4
+      },
+      "discuss": {
+        "overall": 0.5543,
+        "categories": {
+          "feedbackExplanation": 0.5,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 0.1429,
+          "modelScoping": 0.4444,
+          "policyGuidance": 0.6842
+        },
+        "medianSeconds": 140.8,
+        "hours": 3.02,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-gpt-oss-120b-MLX-MXFP4-Q8-t1-p1",
+        "run": "quick-p4",
+        "parallel": 4
+      },
+      "sfd": {
+        "overall": 0.4718,
+        "categories": {
+          "quantitativeTranslation": 0.4444,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 0.3333,
+          "conformance": 0.8333,
+          "quantitativeErrorFixing": 0,
+          "behavioralPattern": 0.4,
+          "physicalLaws": 0.2222,
+          "variableDocumentation": 0.4286,
+          "simulationCompletion": 0.6667,
+          "quantitativeModularModification": 0,
+          "quantitativeModularReasoning": 0.6667,
+          "quantitativeModularTranslation": 0.6667
+        },
+        "medianSeconds": 353.3,
+        "hours": 2.62,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-gpt-oss-120b-MLX-MXFP4-Q8-t1-p1",
+        "run": "quick-p4",
+        "parallel": 4
+      },
+      "mean": 0.6661
+    },
+    {
+      "alias": "deepseek-v4-pro",
+      "family": "DeepSeek V4 Pro",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.8229,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.6667,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 0.625
+        },
+        "medianSeconds": 42.3,
+        "hours": 0.84,
+        "cost": 0.5,
+        "testCount": 53,
+        "bestConfig": "qualitative-deepseek-v4-pro"
+      },
+      "discuss": {
+        "overall": 0.6836,
+        "categories": {
+          "feedbackExplanation": 0.1667,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 1,
+          "modelScoping": 0.7778,
+          "policyGuidance": 0.4737
+        },
+        "medianSeconds": 22.8,
+        "hours": 0.47,
+        "cost": 3.03,
+        "testCount": 45,
+        "bestConfig": "seldon-deepseek-v4-pro"
+      },
+      "sfd": {
+        "overall": 0.4698,
+        "categories": {
+          "quantitativeTranslation": 0.3333,
+          "quantitativeCausalReasoning": 1,
+          "quantitativeIteration": 0.4444,
+          "conformance": 0.6111,
+          "quantitativeErrorFixing": 0.1429,
+          "behavioralPattern": 0.4,
+          "physicalLaws": 0.1111,
+          "variableDocumentation": 0.4286,
+          "simulationCompletion": 0.1667,
+          "quantitativeModularModification": 1,
+          "quantitativeModularReasoning": 0.3333,
+          "quantitativeModularTranslation": 0.6667
+        },
+        "medianSeconds": 87.7,
+        "hours": 3.87,
+        "cost": 2.17,
+        "testCount": 93,
+        "bestConfig": "quantitative-deepseek-v4-pro"
+      },
+      "mean": 0.6588
+    },
+    {
+      "alias": "gpt-oss-120b-Q8",
+      "family": "gpt-oss 120B",
+      "type": "local",
+      "quantization": "Q8_0",
+      "sizeGB": 59,
+      "backend": "llama.cpp",
+      "source": "",
+      "cld": {
+        "overall": 0.9861,
+        "categories": {
+          "qualitativeTranslation": 1,
+          "conformance": 0.9444,
+          "qualitativeCausalReasoning": 1,
+          "qualitativeIteration": 1
+        },
+        "medianSeconds": 37.7,
+        "hours": 0.78,
+        "cost": null,
+        "testCount": 53,
+        "bestConfig": "qualitative-gpt-oss-120b-Q8-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "discuss": {
+        "overall": 0.5876,
+        "categories": {
+          "feedbackExplanation": 0.3333,
+          "modelBuildingSteps": 1,
+          "errorFixingSuggestions": 0.1429,
+          "modelScoping": 0.7778,
+          "policyGuidance": 0.6842
+        },
+        "medianSeconds": 70.7,
+        "hours": 0.98,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-gpt-oss-120b-Q8-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "sfd": {
+        "overall": 0.2931,
+        "categories": {
+          "quantitativeTranslation": 0,
+          "quantitativeCausalReasoning": 0.3333,
+          "quantitativeIteration": 0.3333,
+          "conformance": 0.4444,
+          "quantitativeErrorFixing": 0,
+          "behavioralPattern": 0.2,
+          "physicalLaws": 0.2222,
+          "variableDocumentation": 0.4286,
+          "simulationCompletion": 0.5,
+          "quantitativeModularModification": 0,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 0.5556
+        },
+        "medianSeconds": 290.1,
+        "hours": 7.33,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-gpt-oss-120b-Q8-t1-p1",
+        "run": "quick",
+        "parallel": 1
+      },
+      "mean": 0.6223
+    },
+    {
+      "alias": "deepseek-v4-flash",
+      "family": "DeepSeek V4 Flash (hosted)",
+      "type": "cloud",
+      "backend": "cloud API",
+      "cld": {
+        "overall": 0.5174,
+        "categories": {
+          "qualitativeTranslation": 0.75,
+          "conformance": 0.6111,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 0.375
+        },
+        "medianSeconds": 50.7,
+        "hours": 1.17,
+        "cost": 0.04,
+        "testCount": 53,
+        "bestConfig": "qualitative-deepseek-v4-flash"
+      },
+      "discuss": {
+        "overall": 0.6224,
+        "categories": {
+          "feedbackExplanation": 0.1667,
+          "modelBuildingSteps": 0.5,
+          "errorFixingSuggestions": 0.7143,
+          "modelScoping": 0.8889,
+          "policyGuidance": 0.8421
+        },
+        "medianSeconds": 32.5,
+        "hours": 0.78,
+        "cost": 0.21,
+        "testCount": 45,
+        "bestConfig": "seldon-deepseek-v4-flash"
+      },
+      "sfd": {
+        "overall": 0.4688,
+        "categories": {
+          "quantitativeTranslation": 0.1111,
+          "quantitativeCausalReasoning": 0.3333,
+          "quantitativeIteration": 0.6667,
+          "conformance": 0.7222,
+          "quantitativeErrorFixing": 0.2857,
+          "behavioralPattern": 0.2,
+          "physicalLaws": 0.3333,
+          "variableDocumentation": 0.4286,
+          "simulationCompletion": 0.6667,
+          "quantitativeModularModification": 0.6,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 0.7778
+        },
+        "medianSeconds": 96.4,
+        "hours": 4.08,
+        "cost": 0.21,
+        "testCount": 93,
+        "bestConfig": "quantitative-deepseek-v4-flash"
+      },
+      "mean": 0.5362
     },
     {
       "alias": "Qwen3.5-397B-MLX-6",
-      "family": "Qwen3.5 397B",
-      "quantization": "MLX-6",
-      "parameters": "397B",
-      "backend": "mlx_lm",
-      "contextLoaded": 64000,
+      "family": "Qwen 3.5 397B",
       "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
+      "quantization": "MLX-6bit",
+      "sizeGB": 301,
+      "backend": "MLX",
+      "source": "lmstudio-community/Qwen3.5-397B-A17B-MLX-6bit",
       "cld": {
-        "overall": 0.623,
+        "overall": 0.7743,
         "categories": {
-          "qualitativeTranslation": 0.792,
-          "conformance": 0.778,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0
+          "qualitativeTranslation": 1,
+          "conformance": 0.8889,
+          "qualitativeCausalReasoning": 0.3333,
+          "qualitativeIteration": 0.875
         },
-        "avgTimeSeconds": 268,
+        "medianSeconds": 213.2,
+        "hours": 3.17,
+        "cost": null,
         "testCount": 53,
-        "bestConfig": "qualitative-Qwen3.5-397B-MLX-6-ctx64k-t0.1-p0.95-seed4242"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "GLM-5-MLX-4",
-      "family": "GLM 5",
-      "quantization": "MLX-4",
-      "parameters": "",
-      "backend": "mlx_lm",
-      "contextLoaded": 163840,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.604,
-        "categories": {
-          "qualitativeTranslation": 0.625,
-          "conformance": 0.556,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0.75
-        },
-        "avgTimeSeconds": 189.7,
-        "testCount": 53,
-        "bestConfig": "qualitative-GLM-5-MLX-4-ctx64k-t0-p0.9-k20-seed4242"
+        "bestConfig": "qualitative-Qwen3.5-397B-MLX-6-t0-p1",
+        "run": "quick",
+        "parallel": 1
       },
       "discuss": {
-        "overall": 0.143,
+        "overall": 0.595,
         "categories": {
-          "feedbackExplanation": 0.167,
-          "modelBuildingSteps": 0.25,
-          "errorFixingSuggestions": 0
+          "feedbackExplanation": 0.1667,
+          "modelBuildingSteps": 0.5,
+          "errorFixingSuggestions": 0.5714,
+          "modelScoping": 1,
+          "policyGuidance": 0.7368
         },
-        "avgTimeSeconds": 646.6,
-        "testCount": 14,
-        "bestConfig": "seldon-GLM-5-MLX-4-ctx164k-t0.1-p0.95-seed4242"
-      }
-    },
-    {
-      "alias": "gpt-4.1",
-      "family": "gpt 4.1",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.585,
-        "categories": {
-          "qualitativeTranslation": 0.75,
-          "conformance": 0.667,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0
-        },
-        "avgTimeSeconds": 8.2,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-gpt-4.1"
+        "medianSeconds": 203.5,
+        "hours": 4.64,
+        "cost": null,
+        "testCount": 45,
+        "bestConfig": "seldon-Qwen3.5-397B-MLX-6-t0-p1",
+        "run": "quick",
+        "parallel": 1
       },
-      "discuss": null
+      "sfd": null,
+      "mean": null
     },
     {
-      "alias": "Llama-4-Maverick-Q4KS",
-      "family": "Llama 4 Maverick Q4KS",
-      "quantization": "Q4_K_S",
-      "parameters": "17Bx128E",
-      "backend": "llama.cpp",
-      "contextLoaded": 65536,
+      "alias": "Qwen3.5-397B-UD-Q6KXL",
+      "family": "Qwen 3.5 397B",
       "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.472,
-        "categories": {
-          "qualitativeTranslation": 0.458,
-          "conformance": 0.778,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0
-        },
-        "avgTimeSeconds": 31.7,
-        "testCount": 53,
-        "bestConfig": "qualitative-Llama-4-Maverick-Q4KS-ctx66k-t0-p1-seed4242"
-      },
-      "discuss": {
-        "overall": 0.118,
-        "categories": {
-          "feedbackExplanation": 0.333,
-          "modelBuildingSteps": 0,
-          "errorFixingSuggestions": 0
-        },
-        "avgTimeSeconds": 26.4,
-        "testCount": 17,
-        "bestConfig": "seldon-Llama-4-Maverick-Q4KS-ctx66k-t0-p1-seed4242"
-      }
-    },
-    {
-      "alias": "gemini-2.5-flash-lite",
-      "family": "gemini 2.5 flash lite",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.264,
-        "categories": {
-          "qualitativeTranslation": 0.167,
-          "conformance": 0.5,
-          "qualitativeCausalReasoning": 0.333,
-          "qualitativeIteration": 0
-        },
-        "avgTimeSeconds": 8.1,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-gemini-2.5-flash-lite"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "gpt-4.1-nano",
-      "family": "gpt 4.1 nano",
-      "quantization": "cloud API",
-      "parameters": "",
-      "backend": "cloud API",
-      "contextLoaded": null,
-      "type": "cloud",
-      "contributor": "tleitch",
-      "hardware": "",
-      "cld": {
-        "overall": 0.208,
-        "categories": {
-          "qualitativeTranslation": 0.083,
-          "conformance": 0.5,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0
-        },
-        "avgTimeSeconds": 8.1,
-        "testCount": 53,
-        "bestConfig": "qualitative-zero-gpt-4.1-nano"
-      },
-      "discuss": null
-    },
-    {
-      "alias": "DeepSeek-R1-0528-IQ4NL",
-      "family": "DeepSeek R1 0528",
-      "quantization": "IQ4_NL",
-      "parameters": "671B",
+      "quantization": "UD-Q6_K_XL",
+      "sizeGB": 362,
       "backend": "llama.cpp",
-      "contextLoaded": 32768,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.189,
+      "source": "unsloth/Qwen3.5-397B-A17B-GGUF",
+      "sfd": {
+        "overall": 0.6724,
         "categories": {
-          "qualitativeTranslation": 0,
-          "conformance": 0.5,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0.125
+          "quantitativeTranslation": 1,
+          "quantitativeCausalReasoning": 0.6667,
+          "quantitativeIteration": 0.4444,
+          "conformance": 0.8889,
+          "quantitativeErrorFixing": 0,
+          "behavioralPattern": 0.8,
+          "physicalLaws": 0.5556,
+          "variableDocumentation": 0.8571,
+          "simulationCompletion": 1,
+          "quantitativeModularModification": 0.8,
+          "quantitativeModularReasoning": 0.5,
+          "quantitativeModularTranslation": 0.5556
         },
-        "avgTimeSeconds": 25.2,
-        "testCount": 53,
-        "bestConfig": "qualitative-DeepSeek-R1-0528-IQ4NL-ctx33k-t0-seed4242"
+        "medianSeconds": 239.6,
+        "hours": 7.5,
+        "cost": null,
+        "testCount": 93,
+        "bestConfig": "quantitative-Qwen3.5-397B-UD-Q6KXL-t0-p1",
+        "run": "quick",
+        "parallel": 1
       },
-      "discuss": null
-    },
-    {
-      "alias": "Mistral-Large-2411-Q6K",
-      "family": "Mistral Large 2411 Q6K",
-      "quantization": "Q6_K",
-      "parameters": "123B",
-      "backend": "llama.cpp",
-      "contextLoaded": 65536,
-      "type": "local",
-      "contributor": "tleitch",
-      "hardware": "Mac Studio M3 Ultra 512GB",
-      "cld": {
-        "overall": 0.113,
-        "categories": {
-          "qualitativeTranslation": 0,
-          "conformance": 0.333,
-          "qualitativeCausalReasoning": 0,
-          "qualitativeIteration": 0
-        },
-        "avgTimeSeconds": 0,
-        "testCount": 53,
-        "bestConfig": "qualitative-Mistral-Large-2411-Q6K-ctx66k-t0-seed4242"
-      },
-      "discuss": null
+      "cld": null,
+      "discuss": null,
+      "mean": null
     }
   ]
 }

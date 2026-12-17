@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SD-AI Local LLM Leaderboard</title>
+<title>SD-AI Leaderboard: local and cloud LLMs</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
@@ -37,15 +37,11 @@
       <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">SD</div>
       <div>
         <h1 class="text-lg font-bold leading-tight">SD-AI Leaderboard</h1>
-        <p class="text-xs text-gray-500">Local LLM Benchmarks for System Dynamics Assistants</p>
+        <p class="text-xs text-gray-500">Local and cloud LLMs on System Dynamics tasks · November–December 2026</p>
       </div>
     </div>
     <div class="flex items-center gap-3">
       <a href="howto.html" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">How-To &amp; Pitfalls →</a>
-      <a href="howto.html#submitting"
-         class="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 font-medium">
-        Submit Results
-      </a>
     </div>
   </div>
 </header>
@@ -58,14 +54,17 @@
       <div class="flex-1 min-w-64">
         <h2 class="font-semibold text-indigo-900 mb-1">About this benchmark</h2>
         <p class="text-sm text-indigo-800 leading-relaxed">
-          Two evaluation suites measure how well LLMs assist with causal loop diagram (CLD) extraction and
-          System Dynamics discussion tasks. All local runs use Apple Silicon via
-          <strong>LM&nbsp;Studio</strong> + <strong>mlx_lm</strong> or <strong>llama.cpp</strong>.
-          Hardware: Mac Studio M3 Ultra 512&nbsp;GB.
+          Open-weight models run locally on a Mac Studio M3 Ultra (512&nbsp;GB) with
+          <strong>llama.cpp</strong> or <strong>MLX</strong>, on the three
+          <a href="https://github.com/UB-IAD/sd-ai" class="underline" target="_blank">sd-ai</a> leaderboards:
+          causal loop diagrams (CLD, 53 tests), Discussion (45) and stock-and-flow diagrams (SFD, 93).
+          Cloud rows are sd-ai's published leaderboard as of 30 November 2026 (current evals).
+          Local Discussion and SFD answers were graded by Gemini 3.8 Flash, the judge sd-ai uses.
         </p>
         <p class="text-sm text-indigo-700 mt-2">
-          <a href="howto.html" class="underline">Run it yourself</a> and
-          <a href="howto.html#submitting" class="underline">submit a PR with your results JSON</a> to appear on this leaderboard.
+          A score is the unweighted mean of a board's category pass rates; each model shows its best setting.
+          Local runs are serial unless marked <em>parallel 4</em>; for those, hours are wall time.
+          <a href="howto.html" class="underline">Run it yourself</a>.
         </p>
       </div>
       <div id="summary-stats" class="flex gap-6 text-center flex-wrap"></div>
@@ -78,15 +77,17 @@
     <!-- Tab bar + leaderboard switch -->
     <div class="flex items-center justify-between border-b border-gray-200 px-4">
       <div class="flex gap-4" id="tab-bar">
-        <button onclick="setTab('local')" id="tab-local" class="py-3 text-sm tab-active transition-colors">Local LLMs</button>
+        <button onclick="setTab('all')" id="tab-all"   class="py-3 text-sm tab-active transition-colors">All Models</button>
+        <button onclick="setTab('local')" id="tab-local" class="py-3 text-sm tab-inactive transition-colors">Local LLMs</button>
         <button onclick="setTab('cloud')" id="tab-cloud" class="py-3 text-sm tab-inactive transition-colors">Cloud LLMs</button>
-        <button onclick="setTab('all')" id="tab-all"   class="py-3 text-sm tab-inactive transition-colors">All Models</button>
       </div>
       <div class="flex items-center gap-2 text-sm text-gray-600">
         <span>Benchmark:</span>
         <select id="lb-select" onchange="render()" class="border border-gray-200 rounded px-2 py-1 text-sm">
-          <option value="cld">CLD Extraction</option>
-          <option value="discuss">SD Discussion</option>
+          <option value="mean">All three boards</option>
+          <option value="cld">CLD</option>
+          <option value="discuss">Discussion</option>
+          <option value="sfd">SFD</option>
         </select>
       </div>
     </div>
@@ -114,8 +115,11 @@
 
   <!-- Footer note -->
   <p class="text-xs text-gray-400 mt-6 text-center">
-    Results from <a href="https://github.com/UB-IAD/sd-ai" class="underline" target="_blank">UB-IAD/sd-ai</a>.
-    All scores are pass rates (0–1). CLD leaderboard: 53 tests. Discussion leaderboard: 21 tests.
+    Evals and cloud results from <a href="https://github.com/UB-IAD/sd-ai" class="underline" target="_blank">UB-IAD/sd-ai</a>;
+    local runs from the <a href="https://github.com/tleitch/sd-ai/tree/bench/weekly-local-llm/bench" class="underline" target="_blank">bench/</a> pipeline.
+    Cost is API spend for one pass (cloud only). Cloud models are those the accompanying paper compares against;
+    the published leaderboard also lists Claude Opus 5 and Sonnet 5, GPT-6 Astra and Luna, GLM-5.3, Qwen3.8 Max, Qwen3.6 27B and Qwen3 8B. The April 2026 board used the earlier evals and is not comparable;
+    its data is in <a href="data/leaderboard-april-2026.json" class="underline">leaderboard-april-2026.json</a>.
     <span id="generated-date"></span>
   </p>
 
@@ -125,18 +129,36 @@
 let data = null;
 let sortCol = 'overall';
 let sortDir = -1;
-let currentTab = 'local';
+let currentTab = 'all';
 let chart = null;
+const BOARDS = ['cld', 'discuss', 'sfd'];
+const BOARD_LABELS = { cld: 'CLD', discuss: 'Disc.', sfd: 'SFD' };
 
 const CATEGORY_LABELS = {
-  qualitativeTranslation: 'CLD Translation',
+  qualitativeTranslation: 'Translation',
   qualitativeCausalReasoning: 'Causal Reasoning',
   qualitativeIteration: 'Iteration',
   conformance: 'Conformance',
-  feedbackExplanation: 'Feedback Explanation',
+  feedbackExplanation: 'Feedback Expl.',
   modelBuildingSteps: 'Model Building',
   errorFixingSuggestions: 'Error Fixing',
+  modelScoping: 'Scoping',
+  policyGuidance: 'Policy',
+  behavioralPattern: 'Behavior',
+  physicalLaws: 'Physical Laws',
+  quantitativeCausalReasoning: 'Causal Reasoning',
+  quantitativeErrorFixing: 'Error Fixing',
+  quantitativeIteration: 'Iteration',
+  quantitativeModularModification: 'Modular Mod.',
+  quantitativeModularReasoning: 'Modular Reas.',
+  quantitativeModularTranslation: 'Modular Trans.',
+  quantitativeTranslation: 'Translation',
+  simulationCompletion: 'Simulation',
+  variableDocumentation: 'Documentation',
 };
+
+const pct = v => v == null ? '—' : (v * 100).toFixed(0) + '%';
+const dash = '<span class="text-gray-300">—</span>';
 
 async function loadData() {
   const res = await fetch('data/leaderboard.json');
@@ -154,110 +176,110 @@ function setTab(tab) {
   render();
 }
 
-function getModels() {
-  const lb = document.getElementById('lb-select').value;
+// The score a row is ranked by: the three-board mean, or one board's overall.
+const overallOf = (m, lb) => lb === 'mean' ? m.mean : m[lb]?.overall ?? null;
+const hoursOf = (m, lb) => lb === 'mean'
+  ? (BOARDS.every(b => m[b]?.hours != null) ? BOARDS.reduce((a, b) => a + m[b].hours, 0) : null)
+  : m[lb]?.hours ?? null;
+const costOf = (m, lb) => lb === 'mean'
+  ? (BOARDS.every(b => m[b]?.cost != null) ? BOARDS.reduce((a, b) => a + m[b].cost, 0) : null)
+  : m[lb]?.cost ?? null;
+
+function getModels(lb) {
   return data.models.filter(m => {
     if (currentTab === 'local' && m.type !== 'local') return false;
     if (currentTab === 'cloud' && m.type !== 'cloud') return false;
-    return m[lb] !== null;
+    return overallOf(m, lb) != null;
   });
+}
+
+function sortValue(m, lb) {
+  if (sortCol === 'overall') return overallOf(m, lb) ?? -1;
+  if (sortCol === 'hours') return -(hoursOf(m, lb) ?? 1e9);
+  if (sortCol === 'cost') return -(costOf(m, lb) ?? 1e9);
+  if (sortCol.startsWith('speed:')) return -(m[sortCol.slice(6)]?.medianSeconds ?? 1e9);
+  if (BOARDS.includes(sortCol)) return m[sortCol]?.overall ?? -1;
+  return m[lb]?.categories?.[sortCol] ?? -1;
 }
 
 function render() {
   if (!data) return;
   const lb = document.getElementById('lb-select').value;
-  const cats = data.categories[lb] || [];
-  const models = getModels();
+  const isMean = lb === 'mean';
+  if (isMean && !['overall','hours','cost', ...BOARDS].includes(sortCol) && !sortCol.startsWith('speed:')) sortCol = 'overall';
+  if (!isMean && BOARDS.includes(sortCol)) sortCol = 'overall';
+  const cats = isMean ? [] : (data.categories[lb] || []);
+  const models = getModels(lb);
+  const label = isMean ? 'mean of 3' : BOARD_LABELS[lb];
 
   // Summary stats
-  const localCount = data.models.filter(m => m.type === 'local' && m[lb]).length;
-  const cloudCount = data.models.filter(m => m.type === 'cloud' && m[lb]).length;
-  const bestLocal = data.models.filter(m => m.type === 'local' && m[lb]).sort((a,b) => b[lb].overall - a[lb].overall)[0];
-  const bestCloud = data.models.filter(m => m.type === 'cloud' && m[lb]).sort((a,b) => b[lb].overall - a[lb].overall)[0];
-
+  const ranked = data.models.filter(m => overallOf(m, lb) != null).sort((a, b) => overallOf(b, lb) - overallOf(a, lb));
+  const bestLocal = ranked.find(m => m.type === 'local');
+  const bestCloud = ranked.find(m => m.type === 'cloud');
   document.getElementById('summary-stats').innerHTML = `
-    <div><div class="text-2xl font-bold text-indigo-700">${localCount}</div><div class="text-xs text-gray-500">Local models</div></div>
-    <div><div class="text-2xl font-bold text-indigo-700">${cloudCount}</div><div class="text-xs text-gray-500">Cloud models</div></div>
-    ${bestLocal ? `<div><div class="text-2xl font-bold text-indigo-700">${(bestLocal[lb].overall*100).toFixed(0)}%</div><div class="text-xs text-gray-500">Best local (${lb.toUpperCase()})</div></div>` : ''}
-    ${bestCloud ? `<div><div class="text-2xl font-bold text-emerald-600">${(bestCloud[lb].overall*100).toFixed(0)}%</div><div class="text-xs text-gray-500">Best cloud (${lb.toUpperCase()})</div></div>` : ''}
+    <div><div class="text-2xl font-bold text-indigo-700">${ranked.filter(m => m.type === 'local').length}</div><div class="text-xs text-gray-500">Local builds</div></div>
+    <div><div class="text-2xl font-bold text-emerald-600">${ranked.filter(m => m.type === 'cloud').length}</div><div class="text-xs text-gray-500">Cloud models</div></div>
+    ${bestLocal ? `<div><div class="text-2xl font-bold text-indigo-700">${pct(overallOf(bestLocal, lb))}</div><div class="text-xs text-gray-500">Best local (${label})</div></div>` : ''}
+    ${bestCloud ? `<div><div class="text-2xl font-bold text-emerald-600">${pct(overallOf(bestCloud, lb))}</div><div class="text-xs text-gray-500">Best cloud (${label})</div></div>` : ''}
   `;
 
-  // Sort
-  const sorted = [...models].sort((a, b) => {
-    const av = sortCol === 'overall' ? (a[lb]?.overall ?? -1) :
-               sortCol === 'speed'   ? (a[lb]?.avgTimeSeconds ?? 9999) :
-               sortCol === 'params'  ? parseBillions(a.parameters) :
-               (a[lb]?.categories?.[sortCol] ?? -1);
-    const bv = sortCol === 'overall' ? (b[lb]?.overall ?? -1) :
-               sortCol === 'speed'   ? (b[lb]?.avgTimeSeconds ?? 9999) :
-               sortCol === 'params'  ? parseBillions(b.parameters) :
-               (b[lb]?.categories?.[sortCol] ?? -1);
-    return sortDir * (bv - av);
-  });
+  // sortDir -1: best first.
+  const sorted = [...models].sort((a, b) => sortDir * (sortValue(a, lb) - sortValue(b, lb)));
 
-  // Header
-  const thRow = document.getElementById('th-row');
   const cols = [
-    { key: 'rank', label: '#', sortable: false },
-    { key: 'model', label: 'Model', sortable: false },
-    { key: 'overall', label: 'Overall ▼', sortable: true },
-    ...cats.map(c => ({ key: c, label: CATEGORY_LABELS[c] || c, sortable: true })),
-    { key: 'speed', label: 'Avg Time', sortable: true },
+    { key: 'rank', label: '#' },
+    { key: 'model', label: 'Model' },
+    { key: 'overall', label: isMean ? 'Mean' : 'Overall', sortable: true },
+    ...(isMean
+      ? BOARDS.map(b => ({ key: b, label: BOARD_LABELS[b], sortable: true }))
+      : cats.map(c => ({ key: c, label: CATEGORY_LABELS[c] || c, sortable: true }))),
+    ...(isMean
+      ? BOARDS.map(b => ({ key: 'speed:' + b, label: `s/test ${BOARD_LABELS[b]}`, sortable: true }))
+      : [{ key: 'speed:' + lb, label: 'Median s/test', sortable: true }]),
+    { key: 'hours', label: 'Hours', sortable: true },
+    { key: 'cost', label: 'Cost', sortable: true },
   ];
-
-  thRow.innerHTML = cols.map(c => `
+  document.getElementById('th-row').innerHTML = cols.map(c => `
     <th class="px-3 py-2 text-left ${c.sortable ? 'hover:bg-gray-100' : ''}"
         ${c.sortable ? `onclick="sortBy('${c.key}')"` : ''}>
       ${c.label}${sortCol === c.key ? (sortDir < 0 ? ' ↓' : ' ↑') : ''}
-    </th>
-  `).join('');
+    </th>`).join('');
 
-  // Rows
   const tbody = document.getElementById('lb-body');
-  if (sorted.length === 0) {
-    document.getElementById('no-data').classList.remove('hidden');
-    tbody.innerHTML = '';
-  } else {
-    document.getElementById('no-data').classList.add('hidden');
-    tbody.innerHTML = sorted.map((m, i) => {
-      const score = m[lb];
-      const isLocal = m.type === 'local';
-      const badgeType = isLocal ? 'badge-local' : 'badge-cloud';
-      const fillClass = isLocal ? 'score-fill-local' : 'score-fill-cloud';
-
-      const backendBadge = m.backend === 'mlx_lm' ? 'badge-mlx' :
-                           m.backend === 'llama.cpp' ? 'badge-gguf' : '';
-
-      const catCells = cats.map(c => {
-        const v = score?.categories?.[c];
-        return v !== undefined
-          ? `<td class="px-3 py-2 text-center">${(v*100).toFixed(0)}%</td>`
-          : `<td class="px-3 py-2 text-center text-gray-300">—</td>`;
-      }).join('');
-
-      return `<tr class="border-t border-gray-100">
-        <td class="px-3 py-2 text-gray-400 text-xs">${i+1}</td>
-        <td class="px-3 py-2 min-w-48">
-          <div class="font-medium">${m.family || m.alias}</div>
-          <div class="flex flex-wrap gap-1 mt-1">
-            <span class="text-xs px-1.5 py-0.5 rounded ${badgeType}">${isLocal ? 'local' : 'cloud'}</span>
-            ${m.quantization && m.quantization !== 'cloud API' ? `<span class="text-xs px-1.5 py-0.5 rounded ${backendBadge}">${m.quantization}</span>` : ''}
-            ${m.parameters ? `<span class="text-xs text-gray-400">${m.parameters}</span>` : ''}
-          </div>
-        </td>
-        <td class="px-3 py-2">
-          <div class="flex items-center gap-2">
-            <span class="font-semibold w-10 text-right">${score ? (score.overall*100).toFixed(0)+'%' : '—'}</span>
-            <div class="score-bar w-20">
-              <div class="${fillClass}" style="width:${score ? score.overall*100 : 0}%"></div>
-            </div>
-          </div>
-        </td>
-        ${catCells}
-        <td class="px-3 py-2 text-gray-500 text-right">${score?.avgTimeSeconds != null ? score.avgTimeSeconds+'s' : '—'}</td>
-      </tr>`;
-    }).join('');
-  }
+  document.getElementById('no-data').classList.toggle('hidden', sorted.length > 0);
+  tbody.innerHTML = sorted.map((m, i) => {
+    const isLocal = m.type === 'local';
+    const o = overallOf(m, lb);
+    const runs = BOARDS.map(b => m[b]).filter(Boolean);
+    const parallel = isLocal && runs.some(r => r.parallel > 1);
+    const pctCell = v => `<td class="px-3 py-2 text-center">${v == null ? dash : pct(v)}</td>`;
+    const secCell = r => `<td class="px-3 py-2 text-right text-gray-500">${r?.medianSeconds != null ? Math.round(r.medianSeconds) : dash}</td>`;
+    const mid = isMean ? BOARDS.map(b => pctCell(m[b]?.overall)).join('') : cats.map(c => pctCell(m[lb]?.categories?.[c])).join('');
+    const speed = isMean ? BOARDS.map(b => secCell(m[b])).join('') : secCell(m[lb]);
+    const h = hoursOf(m, lb), cost = costOf(m, lb);
+    return `<tr class="border-t border-gray-100">
+      <td class="px-3 py-2 text-gray-400 text-xs">${i + 1}</td>
+      <td class="px-3 py-2 min-w-56">
+        <div class="font-medium">${m.family || m.alias}</div>
+        <div class="flex flex-wrap gap-1 mt-1">
+          <span class="text-xs px-1.5 py-0.5 rounded ${isLocal ? 'badge-local' : 'badge-cloud'}">${isLocal ? 'local' : 'cloud'}</span>
+          ${isLocal ? `<span class="text-xs px-1.5 py-0.5 rounded ${m.backend === 'MLX' ? 'badge-mlx' : 'badge-gguf'}">${m.backend} ${m.quantization}</span>` : ''}
+          ${isLocal && m.sizeGB ? `<span class="text-xs text-gray-400">${m.sizeGB} GB</span>` : ''}
+          ${parallel ? `<span class="text-xs text-gray-400">parallel 4</span>` : ''}
+        </div>
+      </td>
+      <td class="px-3 py-2">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold w-12 text-right">${o == null ? dash : (o * 100).toFixed(1) + '%'}</span>
+          <div class="score-bar w-20"><div class="${isLocal ? 'score-fill-local' : 'score-fill-cloud'}" style="width:${(o ?? 0) * 100}%"></div></div>
+        </div>
+      </td>
+      ${mid}
+      ${speed}
+      <td class="px-3 py-2 text-right text-gray-500">${h == null ? dash : h.toFixed(1)}</td>
+      <td class="px-3 py-2 text-right text-gray-500">${cost == null ? dash : '$' + cost.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
 
   renderChart(sorted, lb);
 }
@@ -268,41 +290,24 @@ function sortBy(col) {
   render();
 }
 
-function parseBillions(s) {
-  if (!s) return 0;
-  const m = s.match(/([\d.]+)B/i);
-  return m ? parseFloat(m[1]) : 0;
-}
-
 function renderChart(models, lb) {
   const canvas = document.getElementById('score-chart');
   if (chart) chart.destroy();
-
-  const MAX = 20;
-  const display = models.slice(0, MAX);
-  const labels = display.map(m => m.family || m.alias);
-  const scores = display.map(m => m[lb]?.overall ?? 0);
-  const colors = display.map(m => m.type === 'local' ? 'rgba(99,102,241,0.8)' : 'rgba(16,185,129,0.8)');
-
+  const display = models.slice(0, 20);
   chart = new Chart(canvas, {
     type: 'bar',
     data: {
-      labels,
+      labels: display.map(m => m.type === 'local' ? `${m.family} (${m.backend})` : m.family),
       datasets: [{
-        data: scores.map(s => +(s*100).toFixed(1)),
-        backgroundColor: colors,
+        data: display.map(m => +((overallOf(m, lb) ?? 0) * 100).toFixed(1)),
+        backgroundColor: display.map(m => m.type === 'local' ? 'rgba(99,102,241,0.8)' : 'rgba(16,185,129,0.8)'),
         borderRadius: 4,
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: { label: ctx => ` ${ctx.raw}%` }
-        }
-      },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw}%` } } },
       scales: {
         y: { min: 0, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
         x: { ticks: { maxRotation: 35, font: { size: 11 } } }
