@@ -174,6 +174,24 @@
     "note": "Parallel rerun (4 slots), 2 Dec 2026: a new sample, not a repeat of the serial run."
   },
   {
+    "task": "sweep",
+    "args": [
+      "--profile",
+      "/Users/tleitch/Projects/sd-ai/sd-ai-bench/bench/profiles/gpt-oss-120b-q8.json",
+      "--tier",
+      "quick",
+      "--board",
+      "cld",
+      "--seed",
+      "7",
+      "--run",
+      "r2",
+      "--parallel",
+      "1"
+    ],
+    "note": "Serial CLD repeat (seed 7, both settings), 3 Dec 2026: is the parallel-4 CLD drop (92 vs 101 of 106) noise? A task entry so it can force --parallel 1."
+  },
+  {
     "profile": "gpt-oss-120b-mlx-mxfp4q8",
     "tier": "quick",
     "boards": "cld,discuss,sfd",

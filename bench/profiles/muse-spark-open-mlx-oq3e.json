@@ -28,7 +28,11 @@
   "parallel": 4,
   "serverArgs": [
     "--chat-template-args",
-    "{\"reasoning_effort\":\"high\"}"
+    "{\"reasoning_effort\":\"high\"}",
+    "--prompt-cache-size",
+    "2",
+    "--memory-log-seconds",
+    "300"
   ],
-  "notes": "Run settings copied from muse-spark-open-q3kxl.json. Served by bench/mlx_json_server.py (JSON-schema output), so SFD runs on MLX."
+  "notes": "Run settings copied from muse-spark-open-q3kxl.json. Served by bench/mlx_json_server.py (JSON-schema output), so SFD runs on MLX. Prompt cache capped at 2 (2026-12-05): with the default 10, the server stopped after about an hour of four-way decoding with [metal::malloc] Resource limit (499000) exceeded. With the cap it still stopped, after about 87 minutes, so the server now logs MLX memory every 5 minutes and empties the buffer cache (--memory-log-seconds 300), and the run is restarted when the server dies; sweep.js resumes it."
 }

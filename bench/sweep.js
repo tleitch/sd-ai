@@ -7,7 +7,8 @@
 // `evals/run.js` on it inside the archive directory, then writes a summary. Results
 // never land in the repo: everything goes to $BENCH_ARCHIVE (default
 // /Volumes/Data/sd-ai-bench). Re-running the same command resumes an interrupted
-// board from its _in_progress.jsonl, exactly as evals/run.js does.
+// board from its _in_progress.jsonl, exactly as evals/run.js does, and skips a board
+// that already finished with the same experiment (--redo runs it again).
 
 import { spawn } from "child_process";
 import fs from "fs";
@@ -147,6 +148,20 @@ function runEvals(experimentFile, cwd, baseURL) {
   });
 }
 
+// A board is finished when evals/run.js wrote its results for this same experiment and
+// left no _in_progress.jsonl (it removes that file when every test is done).
+export function isFinished(runDir, experimentFile, experiment) {
+  if (!fs.existsSync(runDir) || !fs.existsSync(experimentFile)) return false;
+  const files = fs.readdirSync(runDir);
+  if (files.some((f) => f.endsWith("_in_progress.jsonl"))) return false;
+  if (!files.some((f) => f.endsWith("_full_results.json"))) return false;
+  try {
+    return JSON.stringify(JSON.parse(fs.readFileSync(experimentFile, "utf8"))) === JSON.stringify(experiment);
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
   const argv = yargs(hideBin(process.argv))
     .option("profile", { alias: "p", type: "string", demandOption: true })
@@ -157,6 +172,7 @@ async function main() {
     .option("seed", { type: "number", default: SEED })
     .option("run", { type: "string", description: "label for a repeat run; kept apart from the first run as tier <tier>-<run>" })
     .option("parallel", { type: "number", description: "tests in flight at once (server slots); default the profile's `parallel`, else 1" })
+    .option("redo", { type: "boolean", default: false, description: "run boards that already finished again" })
     .help().argv;
   // A labelled run gets its own directory and its own tier in the history, e.g. quick-r2.
   const tierLabel = argv.run ? `${argv.tier}-${argv.run}` : argv.tier;
@@ -172,21 +188,32 @@ async function main() {
   const runProfile = { ...profile, parallel };
   if (parallel > 1 && !["llamacpp", "mlx"].includes(profile.backend)) throw new Error(`--parallel needs the llamacpp or mlx backend; ${profile.alias} uses ${profile.backend}`);
 
+  // Build every board's experiment first, so finished boards are skipped without starting
+  // the server.
+  const todo = [];
+  for (const board of boards) {
+    const name = `${profile.alias}_${board}_${tierLabel}`;
+    const runDir = path.join(archiveRoot, "runs", name);
+    const { experiment, exclude } = buildExperiment(profile, board, argv.tier, { variation: argv.variation, seed: argv.seed });
+    await applyGroupFilters(experiment, exclude, argv.tier);
+    if (parallel > 1) {
+      experiment.sequential = false;
+      experiment.concurrency = parallel;
+    }
+    const experimentFile = path.join(runDir, `${name}.json`);
+    if (!argv.redo && isFinished(runDir, experimentFile, experiment)) {
+      console.log(`=== ${name} already finished; skipping (--redo runs it again)`);
+      continue;
+    }
+    todo.push({ board, name, runDir, experiment, experimentFile });
+  }
+  if (todo.length === 0) process.exit(0);
+
   const server = argv.serve ? await startServer(runProfile) : { baseURL: profile.baseURL ?? "http://127.0.0.1:1234" };
   let failed = false;
   try {
-    for (const board of boards) {
-      const name = `${profile.alias}_${board}_${tierLabel}`;
-      const runDir = path.join(archiveRoot, "runs", name);
+    for (const { board, name, runDir, experiment, experimentFile } of todo) {
       fs.mkdirSync(runDir, { recursive: true });
-
-      const { experiment, exclude } = buildExperiment(profile, board, argv.tier, { variation: argv.variation, seed: argv.seed });
-      await applyGroupFilters(experiment, exclude, argv.tier);
-      if (parallel > 1) {
-        experiment.sequential = false;
-        experiment.concurrency = parallel;
-      }
-      const experimentFile = path.join(runDir, `${name}.json`);
       fs.writeFileSync(experimentFile, JSON.stringify(experiment, null, 2));
       fs.writeFileSync(path.join(runDir, "profile.json"), JSON.stringify(runProfile, null, 2));
 

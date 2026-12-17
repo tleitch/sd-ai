@@ -24,8 +24,13 @@ grammar waits for "<|channel|>final<|message|>".
 requests without a seed, so parallel runs need it; a batched run cannot be
 reproduced token for token anyway.
 
+--memory-log-seconds N logs MLX's active, cached and peak memory every N seconds
+and then empties MLX's buffer cache. Long Muse Spark runs died with "[metal::malloc]
+Resource limit (499000) exceeded", a cap on the number of Metal buffers; the log shows
+whether the live buffers grow or only the cache.
+
   python bench/mlx_json_server.py --model <weights> [--json-after TEXT]
-      [--batch-ignore-seed] [any mlx_lm.server option]
+      [--batch-ignore-seed] [--memory-log-seconds N] [any mlx_lm.server option]
 """
 
 import argparse
@@ -33,6 +38,7 @@ import json
 import logging
 import sys
 import threading
+import time
 
 import mlx.core as mx
 import numpy as np
@@ -45,6 +51,7 @@ import mlx_lm.server as S
 _pre = argparse.ArgumentParser(add_help=False)
 _pre.add_argument("--json-after", default=None)
 _pre.add_argument("--batch-ignore-seed", action="store_true")
+_pre.add_argument("--memory-log-seconds", type=float, default=0)
 OPTS, _rest = _pre.parse_known_args()
 sys.argv = [sys.argv[0], *_rest]
 
@@ -273,5 +280,43 @@ def _response(self, text, finish_reason, *a, **kw):
 
 S.APIHandler.generate_response = _response
 
+# mlx_lm's BatchKVCache advances its per-row offset lazily (offset = offset + n) on every
+# decode step. A layer with rotary positions reads the offset, which evaluates it; a layer
+# without them (Muse Spark's every fourth, full-attention layer) never does, so the chain of
+# additions keeps one small Metal buffer per step alive until the batch empties. Four long
+# answers in parallel reached MLX's 499000-buffer cap ("[metal::malloc] Resource limit").
+# Evaluating the offset now and then keeps the chain short. mlx-lm PR #1911 (open) fixes
+# this upstream by evaluating every cache's state each step; drop this once it is released.
+from mlx_lm.models.cache import BatchKVCache
+
+_OFFSET_EVAL_EVERY = 256
+_orig_bkv_update = BatchKVCache.update_and_fetch
+
+
+def _bkv_update(self, keys, values):
+    out = _orig_bkv_update(self, keys, values)
+    n = getattr(self, "_offset_updates", 0) + 1
+    if n >= _OFFSET_EVAL_EVERY:
+        mx.async_eval(self.offset)
+        n = 0
+    self._offset_updates = n
+    return out
+
+
+BatchKVCache.update_and_fetch = _bkv_update
+
+
+def _memory_monitor(every):
+    gb = 1024 ** 3
+    while True:
+        time.sleep(every)
+        active, cached, peak = mx.get_active_memory(), mx.get_cache_memory(), mx.get_peak_memory()
+        mx.clear_cache()
+        log.info("MLX memory: active %.2f GB, cache %.2f GB (cleared), peak %.2f GB",
+                 active / gb, cached / gb, peak / gb)
+
+
 if __name__ == "__main__":
+    if OPTS.memory_log_seconds > 0:
+        threading.Thread(target=_memory_monitor, args=(OPTS.memory_log_seconds,), daemon=True).start()
     S.main()
